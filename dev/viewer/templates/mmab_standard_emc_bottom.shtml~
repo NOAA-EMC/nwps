@@ -1,0 +1,29 @@
+
+      <!-- end of content -->
+    <table align="center" cellspacing="0" cellpadding="0" border="0" width="100%"
+    style="border-top: 1px solid black; border-bottom: 1px solid black;
+    padding-top: 3px; padding-bottom: 3px;">
+      <tbody>
+        <tr align="center">
+          <td>EMC/MMAB Information Topics:<br>
+	    <a href="#ww3products">WAVEWATCH III<sup>&reg;</sup> Products</a>,
+	    <a href="#allproducts">All Products</a>,
+	    <a href="#mmabinfo">About Us</a>,
+	    <a href="mailto:ncep.list.waves@noaa.gov">Contact Us</a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    
+    <table align="center" border="0" cellSpacing="0" cellPadding="0" width="100%"
+      style="padding-top: 3px; padding-bottom: 3px;">
+      <tbody>
+        <!--#include virtual="mmab_footer.shtml" -->
+        <tr valign="top">
+        <td class="gray" colspan="3">
+        Page last modified: <!--#flastmod virtual="$DOCUMENT_URI" -->
+        </td>
+        </tr>
+      </tbody>
+    </table>
+    
