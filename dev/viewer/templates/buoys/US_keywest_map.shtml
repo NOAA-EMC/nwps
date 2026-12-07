@@ -1,0 +1,17 @@
+<map name="buoys">
+<area shape="rect" COORDS="29,192,37,200" href="" alt="" onClick="gotoBuoy('42003','US_keywest') ; return false" title="42003" ">
+<area shape="rect" COORDS="107,55,115,63" href="" alt="" onClick="gotoBuoy('42036','US_keywest') ; return false" title="42036" ">
+<area shape="rect" COORDS="249,286,257,294" href="" alt="" onClick="gotoBuoy('42080','US_keywest') ; return false" title="42080" ">
+<area shape="rect" COORDS="122,121,130,129" href="" alt="" onClick="gotoBuoy('42099','US_keywest') ; return false" title="42099" ">
+<area shape="rect" COORDS="260,308,268,316" href="" alt="" onClick="gotoBuoy('EYW01','US_keywest') ; return false" title="EYW01" ">
+<area shape="rect" COORDS="232,252,240,260" href="" alt="" onClick="gotoBuoy('EYW02','US_keywest') ; return false" title="EYW02" ">
+<area shape="rect" COORDS="347,55,355,63" href="" alt="" onClick="gotoBuoy('41009','US_keywest') ; return false" title="41009" ">
+<area shape="rect" COORDS="441,30,449,38" href="" alt="" onClick="gotoBuoy('41010','US_keywest') ; return false" title="41010" ">
+<area shape="rect" COORDS="327,61,335,69" href="" alt="" onClick="gotoBuoy('41113','US_keywest') ; return false" title="41113" ">
+<area shape="rect" COORDS="344,109,352,117" href="" alt="" onClick="gotoBuoy('41114','US_keywest') ; return false" title="41114" ">
+<area shape="rect" COORDS="384,126,392,134" href="" alt="" onClick="gotoBuoy('MLB01','US_keywest') ; return false" title="MLB01" ">
+<area shape="rect" COORDS="384,182,392,190" href="" alt="" onClick="gotoBuoy('MIA01','US_keywest') ; return false" title="MIA01" ">
+<area shape="rect" COORDS="370,252,378,260" href="" alt="" onClick="gotoBuoy('MIA02','US_keywest') ; return false" title="MIA02" ">
+<area shape="rect" COORDS="356,308,364,316" href="" alt="" onClick="gotoBuoy('TPC25','US_keywest') ; return false" title="TPC25" ">
+<area shape="rect" COORDS="25,365,33,373" href="" alt="" onClick="gotoBuoy('TPC26','US_keywest') ; return false" title="TPC26" ">
+</map>

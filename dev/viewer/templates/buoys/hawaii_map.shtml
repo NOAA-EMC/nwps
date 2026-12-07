@@ -1,0 +1,16 @@
+<map name="buoys">
+<area shape="rect" COORDS="57,132,65,140" href="" alt="" onClick="gotoBuoy('51001','hawaii') ; return false" title="51001" ">
+<area shape="rect" COORDS="235,387,243,395" href="" alt="" onClick="gotoBuoy('51002','hawaii') ; return false" title="51002" ">
+<area shape="rect" COORDS="113,304,121,312" href="" alt="" onClick="gotoBuoy('51003','hawaii') ; return false" title="51003" ">
+<area shape="rect" COORDS="447,374,455,382" href="" alt="" onClick="gotoBuoy('51004','hawaii') ; return false" title="51004" ">
+<area shape="rect" COORDS="384,127,392,135" href="" alt="" onClick="gotoBuoy('51000','hawaii') ; return false" title="51000" ">
+<area shape="rect" COORDS="390,127,398,135" href="" alt="" onClick="gotoBuoy('51100','hawaii') ; return false" title="51100" ">
+<area shape="rect" COORDS="63,96,71,104" href="" alt="" onClick="gotoBuoy('51101','hawaii') ; return false" title="51101" ">
+<area shape="rect" COORDS="221,204,229,212" href="" alt="" onClick="gotoBuoy('51201','hawaii') ; return false" title="51201" ">
+<area shape="rect" COORDS="239,214,247,222" href="" alt="" onClick="gotoBuoy('51202','hawaii') ; return false" title="51202" ">
+<area shape="rect" COORDS="226,109,234,117" href="" alt="" onClick="gotoBuoy('HNL01','hawaii') ; return false" title="HNL01" ">
+<area shape="rect" COORDS="426,170,434,178" href="" alt="" onClick="gotoBuoy('HNL02','hawaii') ; return false" title="HNL02" ">
+<area shape="rect" COORDS="236,191,244,199" href="" alt="" onClick="gotoBuoy('HNL10','hawaii') ; return false" title="HNL10" ">
+<area shape="rect" COORDS="216,232,224,240" href="" alt="" onClick="gotoBuoy('HNL11','hawaii') ; return false" title="HNL11" ">
+<area shape="rect" COORDS="286,283,294,291" href="" alt="" onClick="gotoBuoy('HNL12','hawaii') ; return false" title="HNL12" ">
+</map>
