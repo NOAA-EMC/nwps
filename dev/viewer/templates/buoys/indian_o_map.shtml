@@ -1,0 +1,36 @@
+<map name="buoys">
+<area shape="rect" COORDS="354,173,362,181" href="" alt="" onClick="gotoBuoy('P_ENGGANO','indian_o') ; return false" title="P_ENGGANO" ">
+<area shape="rect" COORDS="374,151,382,159" href="" alt="" onClick="gotoBuoy('P_PENJAN','indian_o') ; return false" title="P_PENJAN" ">
+<area shape="rect" COORDS="386,173,394,181" href="" alt="" onClick="gotoBuoy('SEMARANG','indian_o') ; return false" title="SEMARANG" ">
+<area shape="rect" COORDS="435,200,443,208" href="" alt="" onClick="gotoBuoy('P_SAWA','indian_o') ; return false" title="P_SAWA" ">
+<area shape="rect" COORDS="318,124,326,132" href="" alt="" onClick="gotoBuoy('G_NICOBAR','indian_o') ; return false" title="G_NICOBAR" ">
+<area shape="rect" COORDS="418,155,426,163" href="" alt="" onClick="gotoBuoy('SULAWESI','indian_o') ; return false" title="SULAWESI" ">
+<area shape="rect" COORDS="439,137,447,145" href="" alt="" onClick="gotoBuoy('BORNEO','indian_o') ; return false" title="BORNEO" ">
+<area shape="rect" COORDS="34,308,42,316" href="" alt="" onClick="gotoBuoy('AGULHAS_FA','indian_o') ; return false" title="AGULHAS_FA" ">
+<area shape="rect" COORDS="411,239,419,247" href="" alt="" onClick="gotoBuoy('56002','indian_o') ; return false" title="56002" ">
+<area shape="rect" COORDS="406,301,414,309" href="" alt="" onClick="gotoBuoy('56006','indian_o') ; return false" title="56006" ">
+<area shape="rect" COORDS="241,82,249,90" href="" alt="" onClick="gotoBuoy('23093','indian_o') ; return false" title="23093" ">
+<area shape="rect" COORDS="244,93,252,101" href="" alt="" onClick="gotoBuoy('23094','indian_o') ; return false" title="23094" ">
+<area shape="rect" COORDS="268,92,276,100" href="" alt="" onClick="gotoBuoy('23096','indian_o') ; return false" title="23096" ">
+<area shape="rect" COORDS="223,81,231,89" href="" alt="" onClick="gotoBuoy('23097','indian_o') ; return false" title="23097" ">
+<area shape="rect" COORDS="236,103,244,111" href="" alt="" onClick="gotoBuoy('23098','indian_o') ; return false" title="23098" ">
+<area shape="rect" COORDS="309,96,317,104" href="" alt="" onClick="gotoBuoy('23099','indian_o') ; return false" title="23099" ">
+<area shape="rect" COORDS="296,68,304,76" href="" alt="" onClick="gotoBuoy('23100','indian_o') ; return false" title="23100" ">
+<area shape="rect" COORDS="279,88,287,96" href="" alt="" onClick="gotoBuoy('23101','indian_o') ; return false" title="23101" ">
+<area shape="rect" COORDS="286,94,294,102" href="" alt="" onClick="gotoBuoy('23167','indian_o') ; return false" title="23167" ">
+<area shape="rect" COORDS="296,83,304,91" href="" alt="" onClick="gotoBuoy('23168','indian_o') ; return false" title="23168" ">
+<area shape="rect" COORDS="307,69,315,77" href="" alt="" onClick="gotoBuoy('23169','indian_o') ; return false" title="23169" ">
+<area shape="rect" COORDS="237,113,245,121" href="" alt="" onClick="gotoBuoy('23170','indian_o') ; return false" title="23170" ">
+<area shape="rect" COORDS="226,101,234,109" href="" alt="" onClick="gotoBuoy('23171','indian_o') ; return false" title="23171" ">
+<area shape="rect" COORDS="234,95,242,103" href="" alt="" onClick="gotoBuoy('23172','indian_o') ; return false" title="23172" ">
+<area shape="rect" COORDS="260,114,268,122" href="" alt="" onClick="gotoBuoy('23173','indian_o') ; return false" title="23173" ">
+<area shape="rect" COORDS="272,99,280,107" href="" alt="" onClick="gotoBuoy('23174','indian_o') ; return false" title="23174" ">
+<area shape="rect" COORDS="313,104,321,112" href="" alt="" onClick="gotoBuoy('23451','indian_o') ; return false" title="23451" ">
+<area shape="rect" COORDS="302,102,310,110" href="" alt="" onClick="gotoBuoy('23455','indian_o') ; return false" title="23455" ">
+<area shape="rect" COORDS="294,106,302,114" href="" alt="" onClick="gotoBuoy('23456','indian_o') ; return false" title="23456" ">
+<area shape="rect" COORDS="226,128,234,136" href="" alt="" onClick="gotoBuoy('23491','indian_o') ; return false" title="23491" ">
+<area shape="rect" COORDS="218,88,226,96" href="" alt="" onClick="gotoBuoy('23492','indian_o') ; return false" title="23492" ">
+<area shape="rect" COORDS="214,101,222,109" href="" alt="" onClick="gotoBuoy('23493','indian_o') ; return false" title="23493" ">
+<area shape="rect" COORDS="246,122,254,130" href="" alt="" onClick="gotoBuoy('23494','indian_o') ; return false" title="23494" ">
+<area shape="rect" COORDS="222,119,230,127" href="" alt="" onClick="gotoBuoy('23495','indian_o') ; return false" title="23495" ">
+</map>

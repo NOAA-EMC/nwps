@@ -1,0 +1,29 @@
+<!--#set var="TITLE" value="Nearshore Wave Prediction System" -->
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+  <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" /> 
+  <base href="//polar.ncep.noaa.gov/nwps/">
+  <title><!--#echo var="TITLE" --></title>
+  <meta name="DC.title" content="<!--#echo var="TITLE" -->">
+  <meta name="DC.description" content="<!--#echo var="TITLE" -->">
+  <meta name="DC.creator" content="NOAA's National Weather Service">
+  <meta name="DC.date.created" scheme="ISO8601" content="2005-10-01">
+  <meta name="DC.date.reviewed" scheme="ISO8601" content="2005-12-09">
+  <meta name="DC.language" scheme="DCTERMS.RFC1766" content="EN-US">
+  <meta name="DC.publisher" content="NOAA National Centers for Environmental Prediction ">
+  <meta name="DC.contributor" content="Environmental Modeling Center / Marine Modeling Branch ">
+  <meta name="DC.rights" content="//www.weather.gov/disclaimer.php">
+  <meta http-equiv=Content-Type content="text/html; charset=utf-8">
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-2VVHZJ7M0X"></script>
+  <script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  
+  gtag('config', 'G-2VVHZJ7M0X');
+  </script>
+</head>
+<body leftMargin="0" topMargin="0" rightMargin="0" marginheight="0" 
+marginwidth="0" onLoad="if (self != top) top.location = self.location;">
