@@ -1,0 +1,13 @@
+<map name="buoys">
+<area shape="rect" COORDS="183,476,191,484" href="" alt="" onClick="gotoBuoy('42059','US_puertorico') ; return false" title="42059" ">
+<area shape="rect" COORDS="435,381,443,389" href="" alt="" onClick="gotoBuoy('42060','US_puertorico') ; return false" title="42060" ">
+<area shape="rect" COORDS="246,220,254,228" href="" alt="" onClick="gotoBuoy('PUERTO_R_N','US_puertorico') ; return false" title="PUERTO_R_N" ">
+<area shape="rect" COORDS="246,316,254,324" href="" alt="" onClick="gotoBuoy('PUERTO_R_S','US_puertorico') ; return false" title="PUERTO_R_S" ">
+<area shape="rect" COORDS="183,220,191,228" href="" alt="" onClick="gotoBuoy('CARCOOS01','US_puertorico') ; return false" title="CARCOOS01" ">
+<area shape="rect" COORDS="309,220,317,228" href="" alt="" onClick="gotoBuoy('CARCOOS02','US_puertorico') ; return false" title="CARCOOS02" ">
+<area shape="rect" COORDS="404,220,412,228" href="" alt="" onClick="gotoBuoy('CARCOOS03','US_puertorico') ; return false" title="CARCOOS03" ">
+<area shape="rect" COORDS="378,329,386,337" href="" alt="" onClick="gotoBuoy('CARCOOS04','US_puertorico') ; return false" title="CARCOOS04" ">
+<area shape="rect" COORDS="183,316,191,324" href="" alt="" onClick="gotoBuoy('CARCOOS05','US_puertorico') ; return false" title="CARCOOS05" ">
+<area shape="rect" COORDS="340,92,348,100" href="" alt="" onClick="gotoBuoy('41043','US_puertorico') ; return false" title="41043" ">
+<area shape="rect" COORDS="467,477,475,485" href="" alt="" onClick="gotoBuoy('TPC21','US_puertorico') ; return false" title="TPC21" ">
+</map>

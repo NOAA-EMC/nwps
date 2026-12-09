@@ -1,0 +1,24 @@
+<map name="buoys">
+<area shape="rect" COORDS="353,301,361,309" href="" alt="" onClick="gotoBuoy('46001','alaska') ; return false" title="46001" ">
+<area shape="rect" COORDS="428,372,436,380" href="" alt="" onClick="gotoBuoy('46004','alaska') ; return false" title="46004" ">
+<area shape="rect" COORDS="460,437,468,445" href="" alt="" onClick="gotoBuoy('46005','alaska') ; return false" title="46005" ">
+<area shape="rect" COORDS="167,291,175,299" href="" alt="" onClick="gotoBuoy('46035','alaska') ; return false" title="46035" ">
+<area shape="rect" COORDS="442,406,450,414" href="" alt="" onClick="gotoBuoy('46036','alaska') ; return false" title="46036" ">
+<area shape="rect" COORDS="309,349,317,357" href="" alt="" onClick="gotoBuoy('46066','alaska') ; return false" title="46066" ">
+<area shape="rect" COORDS="122,318,130,326" href="" alt="" onClick="gotoBuoy('46070','alaska') ; return false" title="46070" ">
+<area shape="rect" COORDS="202,319,210,327" href="" alt="" onClick="gotoBuoy('46073','alaska') ; return false" title="46073" ">
+<area shape="rect" COORDS="411,333,419,341" href="" alt="" onClick="gotoBuoy('46184','alaska') ; return false" title="46184" ">
+<area shape="rect" COORDS="361,249,369,257" href="" alt="" onClick="gotoBuoy('46061','alaska') ; return false" title="46061" ">
+<area shape="rect" COORDS="145,369,153,377" href="" alt="" onClick="gotoBuoy('46071','alaska') ; return false" title="46071" ">
+<area shape="rect" COORDS="204,355,212,363" href="" alt="" onClick="gotoBuoy('46072','alaska') ; return false" title="46072" ">
+<area shape="rect" COORDS="272,332,280,340" href="" alt="" onClick="gotoBuoy('46075','alaska') ; return false" title="46075" ">
+<area shape="rect" COORDS="353,259,361,267" href="" alt="" onClick="gotoBuoy('46076','alaska') ; return false" title="46076" ">
+<area shape="rect" COORDS="325,304,333,312" href="" alt="" onClick="gotoBuoy('46078','alaska') ; return false" title="46078" ">
+<area shape="rect" COORDS="327,255,335,263" href="" alt="" onClick="gotoBuoy('46106','alaska') ; return false" title="46106" ">
+<area shape="rect" COORDS="341,279,349,287" href="" alt="" onClick="gotoBuoy('46080','alaska') ; return false" title="46080" ">
+<area shape="rect" COORDS="382,256,390,264" href="" alt="" onClick="gotoBuoy('46082','alaska') ; return false" title="46082" ">
+<area shape="rect" COORDS="416,275,424,283" href="" alt="" onClick="gotoBuoy('46083','alaska') ; return false" title="46083" ">
+<area shape="rect" COORDS="428,297,436,305" href="" alt="" onClick="gotoBuoy('46084','alaska') ; return false" title="46084" ">
+<area shape="rect" COORDS="387,294,395,302" href="" alt="" onClick="gotoBuoy('46085','alaska') ; return false" title="46085" ">
+<area shape="rect" COORDS="459,360,467,368" href="" alt="" onClick="gotoBuoy('46147','alaska') ; return false" title="46147" ">
+</map>

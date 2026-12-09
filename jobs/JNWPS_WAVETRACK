@@ -1,13 +1,12 @@
 #!/bin/sh
 date
-export PS4='+ $SECONDS ${0/\/nw.*\/nwps.*\/} + '
+export PS4='+ $SECONDS + ${0/\/nw.*\/nwps.*\/} + '
 set -xa
 
 ###############################################
 # SETUP NWPS SHELL VARIABLES
 # #############################################
-#export DATA=${DATA:-${DATAROOT}/${jobid}}
-export DATA=$DATAROOT/p${model}_${WFO}_${envir}
+export DATA=$DATAROOT/p${model}_${WFO}_${envir}_${nwps_ver%.*}
 if [[ ! -d "${DATA}" ]]; then mkdir -p "${DATA}"; fi
 cd $DATA
 
@@ -69,6 +68,7 @@ export pgmout=OUTPUT.$$
 
 # Determine WFO's Region
 export REGION=$( grep ${WFO,,} ${PARMnwps}/wfo.tbl | cut -c1-2 | tr '[:upper:]' '[:lower:]' )
+export RUN=$( grep ${WFO,,} ${PARMnwps}/wfo.tbl | cut -c1-2 | tr '[:upper:]' '[:lower:]' )
 echo ${REGION}
 
 ##############################################
@@ -88,8 +88,6 @@ if [ "${SENDCOM}" = YES ]; then
 fi
 
 mkdir -p $COMIN $LOGdir $RUNdir $TMPdir $OUTPUTdir $ARCHdir $DATAdir $INPUTdir $VARdir
-
-env
 
 ##############################################
 # Execute the script
