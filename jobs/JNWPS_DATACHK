@@ -1,6 +1,6 @@
 #!/bin/sh
 date
-export PS4='$SECONDS ${0/\/nw.*\/nwps.*\/} + '
+export PS4='+ $SECONDS + ${0/\/nw.*\/nwps.*\/} + '
 set -xa
 
 # #### 04/01/15 ###############################
@@ -10,7 +10,7 @@ export DATA=${DATA:-${DATAROOT}/${jobid}}
 mkdir $DATA
 cd $DATA
 
-curhour=$(date -u +%H)
+curhour=$($MDATE | cut -c 9-10)
 if [ $curhour -lt 12 ]; then CYCLE="00"; fi
 if [ $curhour -ge 12 ] && [ $curhour -lt 18 ]; then CYCLE="06"; fi
 if [ $curhour -ge 18 ] && [ $curhour -lt 22 ]; then CYCLE="12"; fi
@@ -65,8 +65,8 @@ setpdy.sh
 ##############################################
 # Define COM directory
 ##############################################
-export GESOUT=${GESOUT:-$(compath.py -o ${NET}/${nwps_ver})/${NET}.${PDY}/nwges}
-export GESOUTm1=${GESOUTm1:-$(compath.py -o ${NET}/${nwps_ver})/${NET}.${PDYm1}/nwges}
+export GESOUT=${GESOUT:-$(compath.py -o ${NET}/${nwps_ver})/${NET}.${PDY}}
+export GESOUTm1=${GESOUTm1:-$(compath.py -o ${NET}/${nwps_ver})/${NET}.${PDYm1}}
 export dcom_hist="$GESOUT/dcom_hist.txt"
 export dcom_histm1="$GESOUTm1/dcom_hist.txt"
 export web_status_file="$GESOUT/status_file.txt"
@@ -74,7 +74,7 @@ export dcom=${dcom:-${DCOMROOT}}
 export FORECASTWINDdir="${dcom}/${PDY}/wgrbbul/${NET}"
 
 # Establish rsync timeout and retry limits
-export RSYNC_MAX_SECONDS=${RSYNC_MAX_SECONDS:-100}
+export RSYNC_MAX_SECONDS=${RSYNC_MAX_SECONDS:-60}
 export RSYNC_MAX_ATTEMPTS=${RSYNC_MAX_ATTEMPTS:-3}
 
 # make sure NWPS COM directory exists

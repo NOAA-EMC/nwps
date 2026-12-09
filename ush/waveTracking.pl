@@ -66,7 +66,7 @@ our @netCdfData;
 #               Environment Variables                #
 ######################################################
 # Setup our NWPS env
-my $NWPSdir = $ENV{'HOMEnwps'};
+my $HOMEnwps = $ENV{'HOMEnwps'};
 my $USHnwps= $ENV{'USHnwps'};
 use lib ("$ENV{'RUNdir'}");
 my $ISPRODUCTION = $ENV{'ISPRODUCTION'};
@@ -98,15 +98,15 @@ my $NWPSplatform = $ENV{'NWPSplatform'};
 
 print "+++++++++++++++++++  waveTracking.pl +++++++++++++++\n";
 print "NWPSplatform: ${NWPSplatform}\n";
-print "NWPSdir : ${NWPSdir}\n";
+print "HOMEnwps : ${HOMEnwps}\n";
 
 
 if((${NWPSplatform} eq 'WCOSS') || (${NWPSplatform} eq 'DEVWCOSS')) {
     my $infoFile02 = "${RUNdir}/info_to_nwps_coremodel.txt";
     open IN, "<$infoFile02"  or die "Cannot open: $!";
-    our ($NWPSdir, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir);
+    our ($HOMEnwps, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir);
     our ($DATAdir, $LOGdir, $VARdir, $OUTPUTdir, $RUNdir, $TMPdir, $RUNLEN);
-    our ($NESTS, $RTOFS, $ESTOFS, $WEB, $PLOT, $MODELCORE, $SITEID);
+    our ($NESTS, $RTOFS, $STOFS, $WEB, $PLOT, $MODELCORE, $SITEID);
     our ($WNA, $WINDS, $INPUTdir, $ISPRODUCTIO, $siteid, $GEN_NETCDF);
     our ($USERDELTAC);
 #
@@ -115,7 +115,7 @@ if((${NWPSplatform} eq 'WCOSS') || (${NWPSplatform} eq 'DEVWCOSS')) {
 	$ndata+=1;
 	chomp($_);
 	if ($ndata ==1) {
-	    $NWPSdir=$_;
+	    $HOMEnwps=$_;
 	}
 	if ($ndata ==2) {
 	    $ISPRODUCTIO=$_;
@@ -169,7 +169,7 @@ if((${NWPSplatform} eq 'WCOSS') || (${NWPSplatform} eq 'DEVWCOSS')) {
 	    $RTOFS=$_;
 	}
 	if ($ndata ==19) {
-	    $ESTOFS=$_;
+	    $STOFS=$_;
 	}
 	if ($ndata ==20) {
 	    $WINDS=$_;
@@ -196,15 +196,15 @@ if((${NWPSplatform} eq 'WCOSS') || (${NWPSplatform} eq 'DEVWCOSS')) {
     }
     close IN;
 
-   print "$NWPSdir, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir \n";
+   print "$HOMEnwps, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir \n";
    print "$DATAdir, $LOGdir, $VARdir, $OUTPUTdir, $RUNdir, $TMPdir, $RUNLEN \n";
-   print "$NESTS, $RTOFS, $ESTOFS, $WEB, $PLOT, $MODELCORE, $SITEID\ n";
+   print "$NESTS, $RTOFS, $STOFS, $WEB, $PLOT, $MODELCORE, $SITEID\ n";
    print "$WNA, $WINDS, $INPUTdir, $ISPRODUCTIO, $DATAdir, $siteid, $GEN_NETCDF \n";
    print "$USERDELTAC\n";
 }
 #
 if ($DEBUGGING eq "TRUE") {
-    Logs::run("NWPSdir: $NWPSdir");
+    Logs::run("HOMEnwps: $HOMEnwps");
     Logs::run("DEBUGGING: $DEBUGGING");
     Logs::run("DEBUG_LEVEL: $DEBUG_LEVEL");
     Logs::run("ISPRODUCTION: $ISPRODUCTION");
@@ -276,9 +276,15 @@ for $i (0..0){
    #system("cp -f ${sysTrcktFileName} partition.raw");
    #AW # Remove any exception values in partition file produced by SWAN, in particular wind speed
    #AW system("sed -i 's/\\*\\*\\*\\*\\*/  0.0/g' partition.raw");
-   system("date +%s > ${VARdir}/wavetrackrun_start_secs.txt");
+    open(my $fh, '>', "$ENV{VARdir}/wavetrackrun_start_secs.txt")
+    or die "Could not open file: $!";
+
+    print $fh time();
    system("${USHnwps}/ww3_systrackexe.sh > ${LOGdir}/run_ww3_systrk.log 2> ${LOGdir}/run_ww3_systrk_exe_error.log");
-   system("date +%s > ${VARdir}/wavetrackrun_end_secs.txt");
+    open(my $fh, '>', "$ENV{VARdir}/wavetrackrun_end_secs.txt")
+    or die "Could not open file: $!";
+
+    print $fh time();
    #Print a warning that NWPS is not using wavetracking mpi (if requested) but the serial version
    #my $mpiORser = "${LOGdir}/waveTrck_mpiORser.log";
    #if (-e $mpiORser) {
@@ -302,23 +308,36 @@ for $i (0..0){
       print WVTLOG "Starting partition processing for raw SWAN output\n";
 #      system("mkdir -pv ${OUTPUTdir}/partition/CG${cgnum}");
       chdir("${OUTPUTdir}/partition/CG${cgnum}");
-      system("mv -fv ${RUNdir}/SYS_* ${OUTPUTdir}/partition/CG${cgnum}/ ");
+# 1. Check if ANY SYS_* files exist before moving them
+      # We use a glob check here because 'SYS_*' contains a wildcard (*)
+      if ( prototype('CORE::glob') ? glob("${RUNdir}/SYS_*") : <"${RUNdir}/SYS_*"> ) {
+         system("mv -fv ${RUNdir}/SYS_* ${OUTPUTdir}/partition/CG${cgnum}/ ");
+      }
+
       foreach $partitionName (@partitionFileNames) {
          my $findCG = index($partitionName, "CG${cgnum}");
          if ($findCG > 0) {
-   	    system("mv -fv ${RUNdir}/${partitionName}.${prtdateSuffix} ${OUTPUTdir}/partition/CG${cgnum}/${partitionName}.${prtdateSuffix}");
-	    print WVTLOG "Create partition data file for ${partitionName}\n";
-	    &createDataPartition('partition', ${partitionName}, "CG${cgnum}");
+
+            # 2. Construct the exact file path we want to move
+            my $sourceFile = "${RUNdir}/${partitionName}.${prtdateSuffix}";
+
+            # 3. ONLY attempt to move if the file actually exists
+            if (-e $sourceFile) {
+               system("mv -fv $sourceFile ${OUTPUTdir}/partition/CG${cgnum}/${partitionName}.${prtdateSuffix}");
+               print WVTLOG "Create partition data file for ${partitionName}\n";
+               &createDataPartition('partition', ${partitionName}, "CG${cgnum}");
+            } else {
+               print WVTLOG " Expected file $sourceFile not found. Skipping.\n";
+            }
          }
       }
-
 
 if((${NWPSplatform} eq 'WCOSS') || (${NWPSplatform} eq 'DEVWCOSS')) {
     my $infoFile02 = "${RUNdir}/info_to_nwps_coremodel.txt";
     open IN, "<$infoFile02"  or die "Cannot open: $!";
-    our ($NWPSdir, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir);
+    our ($HOMEnwps, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir);
     our ($DATAdir, $LOGdir, $VARdir, $OUTPUTdir, $RUNdir, $TMPdir, $RUNLEN);
-    our ($NESTS, $RTOFS, $ESTOFS, $WEB, $PLOT, $MODELCORE,  $SITEID);
+    our ($NESTS, $RTOFS, $STOFS, $WEB, $PLOT, $MODELCORE,  $SITEID);
     our ($WNA, $WINDS, $INPUTdir, $ISPRODUCTIO, $siteid, $GEN_NETCDF);
     our ($USERDELTAC);
 #
@@ -327,7 +346,7 @@ if((${NWPSplatform} eq 'WCOSS') || (${NWPSplatform} eq 'DEVWCOSS')) {
 	$ndata+=1;
 	chomp($_);
 	if ($ndata ==1) {
-	    $NWPSdir=$_;
+	    $HOMEnwps=$_;
 	}
 	if ($ndata ==2) {
 	    $ISPRODUCTIO=$_;
@@ -381,7 +400,7 @@ if((${NWPSplatform} eq 'WCOSS') || (${NWPSplatform} eq 'DEVWCOSS')) {
 	    $RTOFS=$_;
 	}
 	if ($ndata ==19) {
-	    $ESTOFS=$_;
+	    $STOFS=$_;
 	}
 	if ($ndata ==20) {
 	    $WINDS=$_;
@@ -408,9 +427,9 @@ if((${NWPSplatform} eq 'WCOSS') || (${NWPSplatform} eq 'DEVWCOSS')) {
     }
     close IN;
 
-   print "$NWPSdir, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir \n";
+   print "$HOMEnwps, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir \n";
    print "$DATAdir, $LOGdir, $VARdir, $OUTPUTdir, $RUNdir, $TMPdir, $RUNLEN \n";
-   print "$NESTS, $RTOFS, $ESTOFS, $WEB, $PLOT, $MODELCORE, $LOGdir, $SITEID\ n";
+   print "$NESTS, $RTOFS, $STOFS, $WEB, $PLOT, $MODELCORE, $LOGdir, $SITEID\ n";
    print "$WNA, $WINDS, $INPUTdir, $ISPRODUCTIO, $DATAdir, $siteid, $GEN_NETCDF \n";
    print "$USERDELTAC\n";
 }
@@ -642,6 +661,7 @@ sub getPrtNamesLonLat {
     my $SHIPRTstring2="SHIPRT2";
     my $SHIPRTstring3="SHIPRT3";
     my $SHIPRTstring4="SHIPRT4";
+    my $SHIPRTstring5="SHIPRT5";
     $sought1="POINTS";
     $numOfPartLoc=0;
     open (DATA,"input$_[0]");
@@ -679,7 +699,9 @@ sub getPrtNamesLonLat {
 	    if($name =~/^$SHIPRTstring4/) {
 		next;
 	    }
-
+            if($name =~/^$SHIPRTstring5/) {
+                next;
+            }
             undef @char;
             push @prtShortName, $name;
             push @prtLon, $temp[2];

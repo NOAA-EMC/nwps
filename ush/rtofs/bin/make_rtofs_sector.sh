@@ -68,13 +68,32 @@ if [ "$5" != "" ]; then DOWNLOADRETRIES="$5"; fi
 WGETargs="-N -nv --tries=${DOWNLOADRETRIES} --no-remove-listing --append-output=${LOGfile}"
 WGET="/usr/bin/wget"
 
+check_bad_grib2_file() {
+    f="${1}"
+
+    if [ ! -e "${f}" ]; then
+        return 1
+    fi
+
+    if [ ! -s "${f}" ]; then
+        return 1
+    fi
+
+    return 0
+}
+
+warn_and_disable_rtofs_grib2() {
+    msg="${1}"
+    echo "WARNING - ${msg}" | tee -a ${LOGfile}
+}
+
 # The forecast cycle, default to 00
 CYCLE="00"	
 # Check for command line CYCLE
 if [ "$1" != "" ]; then CYCLE="$1"; fi
 
 # Adjust to the correct cycle
-curhour=$(date -u +%H)
+curhour=$( $NDATE | cut -c9-10 )
 if [ $curhour -lt 12 ]; then CYCLE="00"; fi
 if [ $curhour -ge 12 ] && [ $curhour -lt 18 ]; then CYCLE="06"; fi
 if [ $curhour -ge 18 ] && [ $curhour -lt 22 ]; then CYCLE="12"; fi
@@ -92,10 +111,6 @@ TIMESTEP="${RTOFSTIMESTEP}"
 if [ "$3" != "" ]; then TIMESTEP="$3"; fi
 
 # Set the date stamp using the system Z time
-#YYYY=`date +%Y`
-#MM=`date +%m`
-#DD=`date +%d`
-
 # Optional ARGS used to override the default settings
 # Optional ARGS used to override the default settings
 #YYYYMMDD="${YYYY}${MM}${DD}"
@@ -115,13 +130,13 @@ CYCLE="00"
 echo ""
 
 # Set paths to RTOFS utils need to create NWPS output files
-WRITEDAT="${EXECnwps}/writedat"
-READDAT="${EXECnwps}/readdat"
-FIX_ASCII_POINT_DATA="${EXECnwps}/fix_ascii_point_data"
-#NCDUMP="${NWPSdir}/lib${ARCHBITS}/netcdf/bin/ncdump"
-#GRADS="${NWPSdir}/lib${ARCHBITS}/grads/bin/grads"
+WRITEDAT="${EXECnwps}/nwps_utils_writedat"
+READDAT="${EXECnwps}/nwps_utils_readdat"
+FIX_ASCII_POINT_DATA="${EXECnwps}/nwps_utils_fix_ascii_point_data"
+#NCDUMP="${HOMEnwps}/lib${ARCHBITS}/netcdf/bin/ncdump"
+#GRADS="${HOMEnwps}/lib${ARCHBITS}/grads/bin/grads"
 
-#source $NWPSdir/bin/process_lock.sh
+#source $HOMEnwps/bin/process_lock.sh
 
 echo "Starting RTOFS data processing"
 #echo "Checking for lock files"
@@ -172,11 +187,11 @@ function MakeClip() {
     swan_cur_ofile_fname="wave_rtofs_uv_${epoc_time}_${date_str}_${CYCLE}_f${FF}.dat"
     swan_cur_ofile="${OUTPUTdir}/${swan_cur_ofile_fname}"
     ${WGRIB2} -no_header -match "UOGRD:0 m below sea level:${end} hour fcst" -text ${CLIPdir}/UOGRD.dat ${G2CLIPPED}
-    ${HOMEnwps}/exec/fix_ascii_point_data ${CLIPdir}/UOGRD.dat 9.999e+20 0.0 ${swan_cur_ofile}
+    ${HOMEnwps}/exec/nwps_utils_fix_ascii_point_data ${CLIPdir}/UOGRD.dat 9.999e+20 0.0 ${swan_cur_ofile}
     ${WGRIB2} -no_header -match "VOGRD:0 m below sea level:${end} hour fcst" -text ${CLIPdir}/VOGRD.dat ${G2CLIPPED}
     cat ${CLIPdir}/UOGRD.dat > ${CLIPdir}/cur.dat
     cat ${CLIPdir}/VOGRD.dat >> ${CLIPdir}/cur.dat
-    ${HOMEnwps}/exec/fix_ascii_point_data ${CLIPdir}/cur.dat 9.999e+20 0.0 ${swan_cur_ofile}
+    ${HOMEnwps}/exec/nwps_utils_fix_ascii_point_data ${CLIPdir}/cur.dat 9.999e+20 0.0 ${swan_cur_ofile}
     
     #if [ "${IS_LDMSERVER}" == "TRUE" ]
     #then
@@ -193,8 +208,7 @@ function MakeClip() {
     #fi
 }
 
-datetime=`date -u`
-echo "Starting download at at $datetime UTC" | tee -a ${LOGfile}
+echo "Starting download at at $($MDATE) UTC" | tee -a ${LOGfile}
 echo "Our spool DIR for FTP data is: ${SPOOLdir}" | tee -a ${LOGfile}  
 echo "Our spool DIR for FTP forecast data is: ${PRODUCTdir}" | tee -a ${LOGfile}  
 echo "RTOFSHOURS = ${RTOFSHOURS}" | tee -a ${LOGfile}
@@ -234,6 +248,12 @@ do
     outfile="${file}"
     cd ${SPOOLdir}
     echo "Downloading ${COMINrtofs}/$file to $outfile" | tee -a ${LOGfile}
+    if ! check_bad_grib2_file "${COMINrtofs}/${file}"; then
+        warn_and_disable_rtofs_grib2 "RTOFS GRIB2 file ${COMINrtofs}/${file} is missing or 0-byte. Run will continue without surface current fields."
+        cd ${myPWD}
+        echo "Exiting..." | tee -a ${LOGfile}
+        exit 0
+    fi
     #echo "$WGET ${WGETargs} ${url}/${file}" | tee -a ${LOGfile} 2>&1
     #$WGET ${WGETargs} ${url}/${file} | tee -a ${LOGfile} 2>&1
     cp -rp ${COMINrtofs}/${file} .
@@ -367,6 +387,12 @@ do
 	outfile="${file}"
 	cd ${SPOOLdir}
 	echo "Downloading $url/$file to $outfile" | tee -a ${LOGfile}
+        if ! check_bad_grib2_file "${COMINrtofs}/${file}"; then
+            warn_and_disable_rtofs_grib2 "RTOFS GRIB2 file ${COMINrtofs}/${file} is missing or 0-byte. Run will continue without surface current fields."
+            cd ${myPWD}
+            echo "Exiting..." | tee -a ${LOGfile}
+            exit 0
+        fi
 	#echo "$WGET ${WGETargs} ${url}/${file}" | tee -a ${LOGfile} 2>&1
 	#$WGET ${WGETargs} ${url}/${file} | tee -a ${LOGfile} 2>&1
 	cp -rp ${COMINrtofs}/${file} .
@@ -387,8 +413,7 @@ do
     done
 done
 
-datetime=`date -u`
-echo "Ending download at $datetime UTC" | tee -a ${LOGfile}
+echo "Ending download at $($MDATE) UTC" | tee -a ${LOGfile}
 
 for site in ${WFOLIST}
 do
@@ -451,8 +476,7 @@ rm -fv ${SPOOLdir}/.listing
 find ${SPOOLdir} -name "*.grb2" -print | xargs rm -fv
 find ${SPOOLdir} -name "*.out" -print | xargs rm -fv
 
-datetime=`date -u`
-echo "Ending RTOFS make clips at $datetime UTC" | tee -a ${LOGfile}
+echo "Ending RTOFS make clips at $($MDATE) UTC" | tee -a ${LOGfile}
 
 #for site in ${WFOLIST}
 #do

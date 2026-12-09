@@ -48,7 +48,7 @@ package SetupCG;
 use Math::Trig;
 #use File::Slurp;
 # Setup our NWPS env for this Perl script
-my $NWPSdir = $ENV{'HOMEnwps'};
+my $HOMEnwps = $ENV{'HOMEnwps'};
 my $USHnwps = $ENV{'USHnwps'};
 my $DATA = $ENV{'DATA'};
 my $USERNAME = $ENV{'USERNAME'};
@@ -94,7 +94,7 @@ my $hotStepLength = 3;
 if ( "${HOTSTARTTIMESTEP}" ne "") {
     $hotStepLength = ${HOTSTARTTIMESTEP}; 
 }
-#use lib ("$ENV{'NWPSdir'}/ush/bin");
+#use lib ("$ENV{'HOMEnwps'}/ush/bin");
 use POSIX;
 use Cwd 'chdir';
 use Tie::File;
@@ -117,9 +117,9 @@ our $gtop;
 if((${NWPSplatform} eq 'WCOSS') || (${NWPSplatform} eq 'DEVWCOSS')) {
     my $infoFile02 = "${RUNdir}/info_to_nwps_coremodel.txt";
     open IN, "<$infoFile02"  or die "Cannot open: $!";
-    our ($NWPSdir, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir);
+    our ($HOMEnwps, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir);
     our ($DATAdir, $LOGdir, $VARdir, $OUTPUTdir, $RUNdir, $TMPdir, $RUNLEN);
-    our ($NESTS, $RTOFS, $ESTOFS, $WEB, $PLOT, $MODELCORE, $LOGdir, $SITEID);
+    our ($NESTS, $RTOFS, $STOFS, $WEB, $PLOT, $MODELCORE, $LOGdir, $SITEID);
     our ($WNA, $WINDS, $INPUTdir, $ISPRODUCTIO, $DATAdir, $siteid, $GEN_NETCDF);
     our ($USERDELTAC);
     
@@ -128,7 +128,7 @@ if((${NWPSplatform} eq 'WCOSS') || (${NWPSplatform} eq 'DEVWCOSS')) {
 	$ndata+=1;
 	chomp($_);
 	if ($ndata ==1) {
-	    $NWPSdir=$_;
+	    $HOMEnwps=$_;
 	}
 	if ($ndata ==2) {
 	    $ISPRODUCTIO=$_;
@@ -182,7 +182,7 @@ if((${NWPSplatform} eq 'WCOSS') || (${NWPSplatform} eq 'DEVWCOSS')) {
 	    $RTOFS=$_;
 	}
 	if ($ndata ==19) {
-	    $ESTOFS=$_;
+	    $STOFS=$_;
 	}
 	if ($ndata ==20) {
 	    $WINDS=$_;
@@ -209,9 +209,9 @@ if((${NWPSplatform} eq 'WCOSS') || (${NWPSplatform} eq 'DEVWCOSS')) {
     }
     close IN;
 #print "-----------------------Values in SetupCG.pm --------------------\n";
-#print "$NWPSdir, $ISPRODUCTIO, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir\n";
+#print "$HOMEnwps, $ISPRODUCTIO, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir\n";
 #print "$DATAdir, $INPUTdir, $LOGdir, $VARdir, $OUTPUTdir, $RUNdir, $TMPdir, $RUNLEN, $WNA\n";
-#print "$NEST, $RTOFS, $ESTOFS, $WINDS, $WEB, $PLOT, $MODELCORE, $LOGdir, $SITEID, $DATAdir\n";
+#print "$NEST, $RTOFS, $STOFS, $WINDS, $WEB, $PLOT, $MODELCORE, $LOGdir, $SITEID, $DATAdir\n";
 #print "$GEN_NETCDF, $USERDELTAC\n";
 #
 }
@@ -459,7 +459,13 @@ sub makeInputCGx (%){
           || ("${SITEID}" eq "MLB") || ("${SITEID}" eq "JAX") || ("${SITEID}" eq "CHS") 
           || ("${SITEID}" eq "ILM") || ("${SITEID}" eq "PHI") || ("${SITEID}" eq "GYX")
           || ("${SITEID}" eq "KEY") || ("${SITEID}" eq "TAE") || ("${SITEID}" eq "MOB")
-          || ("${SITEID}" eq "HGX") || ("${SITEID}" eq "HFO") ) {
+          || ("${SITEID}" eq "HGX") || ("${SITEID}" eq "HFO")
+          || ("${SITEID}" eq "LOX") || ("${SITEID}" eq "MTR")
+          || ("${SITEID}" eq "EKA") || ("${SITEID}" eq "MFR")
+          || ("${SITEID}" eq "PQR") || ("${SITEID}" eq "SEW")
+          || ("${SITEID}" eq "AER") || ("${SITEID}" eq "AFG") || ("${SITEID}" eq "AJK")
+          || ("${SITEID}" eq "BRO") || ("${SITEID}" eq "CRP") || ("${SITEID}" eq "LCH")
+          || ("${SITEID}" eq "LIX") || ("${SITEID}" eq "LWX") ) {
            for (my $core=16; $core<48; $core++){
 	      #AW $hotfilelocation="${INPUTdir}/hotstart/PE00${core}/${hottime[0]}";
 	      $hotfilelocation="${hotfiles_cyc}/PE00${core}/${hottime[0]}";
@@ -467,7 +473,8 @@ sub makeInputCGx (%){
 	      system("cp -pfv $hotfilelocation $newhotfilelocation >> ${LOGdir}/hotstart.log 2>&1");
            }
         }
-        if ( "${SITEID}" eq "OKX" ) {
+
+        if ( ("${SITEID}" eq "OKX") || ("${SITEID}" eq "SEW") ) {
            for (my $core=48; $core<60; $core++){
 	      #AW $hotfilelocation="${INPUTdir}/hotstart/PE00${core}/${hottime[0]}";
 	      $hotfilelocation="${hotfiles_cyc}/PE00${core}/${hottime[0]}";
@@ -775,14 +782,14 @@ print "In SetupCG  USERDELTAC: $USERDELTAC";
 	if ($inputFile eq "inputCG1" || $STATorNON eq "NON") {
 
 #=====================================================================================================
-            # ADD HERE THE ESTOFS WATER LEVELS LINES WHEN PSURGE IS USED
+            # ADD HERE THE STOFS WATER LEVELS LINES WHEN PSURGE IS USED
 
             my $EstofsLines = "Estofs_Lines$inputFile";
             Logs::run("$EstofsLines");
 
             if ( -e $EstofsLines) {
                Logs::run("${RUNdir}/Estofs_Lines   Exists!"); 
-               print" ADD HERE THE ESTOFS WATER LEVELS LINES WHEN PSURGE IS USED";
+               print" ADD HERE THE STOFS WATER LEVELS LINES WHEN PSURGE IS USED";
               Logs::run("COMPUTE NONSTAT  $hottime[$i] $deltac SEC   $hottime[$i+1]");
                my $PsurgeEndTime = "Psurge_End_Time";
                #open my $in, "<$PsurgeEndTime" or die "Can't read file: $!";
@@ -810,7 +817,7 @@ print "In SetupCG  USERDELTAC: $USERDELTAC";
                Logs::run("pstime:$pstime     hotime:$hotime");
 
                if ( $hotime >= $pstime) {
-                  print "$pstime IS EQUAL TO  $hotime, ADDING ESTOFS LINES TO inputCG";
+                  print "$pstime IS EQUAL TO  $hotime, ADDING STOFS LINES TO inputCG";
                   open IN, "<$EstofsLines"  or die "Cannot open: $!";
 
                  # while( <$in> ) {

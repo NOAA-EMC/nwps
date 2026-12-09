@@ -1,6 +1,6 @@
 #!/bin/sh
 date
-export PS4='$SECONDS ${0/\/nw.*\/nwps.*\/} + '
+export PS4='+ $SECONDS + ${0/\/nw.*\/nwps.*\/} + '
 set -xa
 
 # #### 04/01/15 ###############################
@@ -15,7 +15,8 @@ cd $DATA
 ####################################
 export NET=${model}
 export OFS=ofs
-export RUN=${OFSTYPE:-${OFSTYPE:?}}
+#export RUN=${OFSTYPE:-${OFSTYPE:?}}
+export RUN=${OFS}
 
 ##### cycle - WW 20200918##
 export CYC=${cyc}
@@ -72,8 +73,8 @@ setpdy.sh
 # Define COM directory
 ##############################################
 export COMOUT=${COMOUT:-$(compath.py -o ${NET}/${nwps_ver})/${OFS}.${PDY}}
-export GESOUT=$(compath.py -o ${NET}/${nwps_ver})/${NET}.${PDY}/nwges
-export COMINestofs=${COMINestofs:-$(compath.py stofs/${stofs_ver}/stofs_2d_glo.${PDY})} 
+export GESOUT=$(compath.py -o ${NET}/${nwps_ver})/${NET}.${PDY}
+export COMINstofs=${COMINstofs:-$(compath.py stofs/${stofs_ver}/stofs_2d_glo.${PDY})}
 export COMINrtofs=${COMINrtofs:-$(compath.py rtofs/${rtofs_ver}/rtofs.${PDY})}
 export COMINsice=${COMINsice:-$(compath.py seaice_analysis/${seaice_analysis_ver}/seaice_analysis.${PDY})}
 export COMINsicem1=${COMINsicem1:-$(compath.py seaice_analysis/${seaice_analysis_ver}/seaice_analysis.${PDYm1})}
@@ -85,8 +86,6 @@ if [ "${SENDCOM}" = YES ]; then
 fi
 
 mkdir -p $LOGdir $RUNdir $TMPdir $OUTPUTdir $ARCHdir $DATAdir $INPUTdir $VARdir $GESOUT
-
-env
 
 ##############################################
 # Execute the script

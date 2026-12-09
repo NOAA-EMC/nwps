@@ -28,19 +28,20 @@
 #PBS -q dev
 #PBS -A NWPS-DEV
 #PBS -l walltime=02:00:00
-#PBS -l select=1:ncpus=96:mem=5000MB
+##PBS -l select=1:ncpus=96:mem=5000MB
+#PBS -l select=1:ncpus=96:mem=500G
 #PBS -l place=excl
 #PBS -l debug=true
 #PBS -V
-#PBS -o /lfs/h2/emc/ptmp/ali.salimi/com/nwps/v1.4.6/ofs_prep.o
-#PBS -e /lfs/h2/emc/ptmp/ali.salimi/com/nwps/v1.4.6/ofs_prep.o
+#PBS -o /lfs/h2/emc/ptmp/omd.wave/com/nwps/v1.5.0/ofs_prep.o
+#PBS -e /lfs/h2/emc/ptmp/omd.wave/com/nwps/v1.5.0/ofs_prep.o
 
 cd $PBS_O_WORKDIR
 
 set -xa
 
 # Setup and load modules
-VERSION_FILE=${NWPSdir}/versions/run.ver
+VERSION_FILE=${HOMEnwps}/versions/run_dev.ver
 if [ -f $VERSION_FILE ]; then
   . $VERSION_FILE
 else
@@ -48,7 +49,6 @@ else
   exit
 fi
 
-export HOMEnwps=${NWPSdir}
 
 module purge
 module load envvar/${envvar_ver}
@@ -61,8 +61,13 @@ module load cray-mpich/${cray_mpich_ver}
 module load cray-pals/${cray_pals_ver}
 module load cfp/${cfp_ver}
 module load wgrib2/${wgrib2_ver}
-module load python/${python_ver}
-module load iobuf/${iobuf_ver}
+module load cpe/${cpe_ver}
+module load proj/${proj_ver}
+module load geos/${geos_ver}
+module load libjpeg/${libjpeg_ver}
+module load ve/nwps/${ve_ver}
+module load emapf-c/${emapfc_ver}
+module load degrib/${degrib_ver}
 module list
 
 export IOBUF_PARAMS="*:count=24:size=32M:prefetch=1:preflush=1:verbose"

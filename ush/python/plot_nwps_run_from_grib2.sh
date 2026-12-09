@@ -1,4 +1,5 @@
 #!/bin/bash
+set -xa
 # ----------------------------------------------------------- 
 # UNIX Shell Script
 # Tested Operating System(s): RHEL 5
@@ -73,7 +74,7 @@ if [ "${tst1}" != "" ]
    source ${RUNdir}/PEXCD
 elif [ "${tst2}" != "" ]
    then
-   export WATERLEVELS='ESTOFS'
+   export WATERLEVELS='STOFS'
 else
    export WATERLEVELS='NO'
 fi
@@ -85,8 +86,8 @@ echo "SITE ID: ${SITEID}"
 
 PYTHON=python
 
-ETCdir="${NWPSdir}/ush/python/etc"
-PYPdir="${NWPSdir}/ush/python"
+ETCdir="${HOMEnwps}/ush/python/etc"
+PYPdir="${HOMEnwps}/ush/python"
 FIGOUTPUTdir="${OUTPUTdir}/figures"
 PLOT_templdir=${DATA}/plot/templates
 #if [ ! -e ${PYPdir} ]; then mkdir -p ${PYPdir}; fi
@@ -99,9 +100,11 @@ echo $$ > ${TMPdir}/${USERNAME}/nwps/7790_plot_nwps_run_from_grib2_sh.pid
 
 # Read our SWAN configuration for this run
 export NESTS="NO"
-hasnest=$(cat ${RUNdir}/nests.flag)
-if [ "${hasnest}" == "TRUE" ]; then export NESTS="YES"; fi
-#SWANPARMS=`perl -I${NWPSdir}/ush/bin -I${RUNdir} ${PYPdir}/get_swan_config_parms.pl`
+if [ -f "${RUNdir}/nests.flag" ]; then
+  hasnest=$(cat ${RUNdir}/nests.flag)
+  if [ "${hasnest}" == "TRUE" ]; then export NESTS="YES"; fi
+fi 
+#SWANPARMS=`perl -I${HOMEnwps}/ush/bin -I${RUNdir} ${PYPdir}/get_swan_config_parms.pl`
 SWANPARMS=`${PYPdir}/get_swan_config_parms.pl`
 
 # Process all CGs
@@ -158,11 +161,11 @@ for parm in ${SWANPARMS}
 
   SITEID=$(echo ${SITEID} | tr [:upper:] [:lower:])
 
-  files=$(ls -1t ${GRAPHICOUTPUTDIRECTORY}/???_nwps_CG?_????????_????.grib2)
+  files=$(ls -1t ${GRAPHICOUTPUTDIRECTORY}/nwps.t??z.CG?.???.grib2)
   file=$(echo ${files} | awk '{ print $1 }')
   if [ CG"${CGNUMPLOT}" == "${RIPDOMAIN}" ] || [ CG"${CGNUMPLOT}" == "${RUNUPDOMAIN}" ]
   then
-     files_riprunup=$(ls -1t ${GRAPHICOUTPUTDIRECTORY}/???_nwps_CG?_????????_????.grib2)
+     files_riprunup=$(ls -1t ${GRAPHICOUTPUTDIRECTORY}/nwps.t??z.CG?.???.grib2)
      file_riprunup=$(echo ${files_riprunup} | awk '{ print $1 }')
   fi
   TEMPDIR=${VARdir}/${SITEID}.tmp/CG${CGNUM}
@@ -330,8 +333,8 @@ for parm in ${SWANPARMS}
   #${GRIBMAP} -v -i swan.ctl
 
   # NOTE: If you change the default Python directory you will need to 
-  # NOTE: change or remake all ${NWPSdir}/ush/python/etc/siteid/python_elements.sh
-  # NOTE: files PYTHON variable is when we source ${NWPSdir}/utils/etc/nwps_config.sh
+  # NOTE: change or remake all ${HOMEnwps}/ush/python/etc/siteid/python_elements.sh
+  # NOTE: files PYTHON variable is when we source ${HOMEnwps}/utils/etc/nwps_config.sh
 #  if [ ! -e "${TEMPDIR}/python_grib2_elements.sh" ]
 #      then 
 #      echo "WARNING - No site specific python grib2_element file"
@@ -444,7 +447,7 @@ for parm in ${SWANPARMS}
 #     cd ${GRAPHICSdir}
 ##     Spectra plots (if any) must be in ${GRAPHICSdir} already
 ##     AW010620: Spectra plots no longer produced, so copy command deactivated.
-#     figsTarFile="plots_CG${CGNUM}_${YYYY}${MM}${DD}${HH}.tar.gz"
+#     figsTarFile="plots_cg${CGNUM}_${YYYY}${MM}${DD}${HH}.tar.gz"
 #     #cp ${FIGOUTPUTdir}/${SITEID}/spectra/CG${CGNUM}/*.png .
 #
 #     tar cvfz ${figsTarFile} *.png

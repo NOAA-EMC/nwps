@@ -19,6 +19,8 @@
 #
 #
 # ----------------------------------------------------------- 
+set -xa
+
 export CGNUMPLOT=${1}
 CGNUM="${1}"
 export CGNUMPLOT
@@ -28,7 +30,7 @@ ndata=1
 while read p; do
   echo ${ndata} $p
    if [ ${ndata} -eq 1 ]; then
-    NWPSdir=$p;
+    HOMEnwps=$p;
    fi
    if [ ${ndata} -eq 2 ]; then
      ISPRODUCTIO=$p;
@@ -82,7 +84,7 @@ while read p; do
      RTOFS=$p;
    fi
    if [ ${ndata} -eq 19 ]; then
-     ESTOFS=$p;
+     STOFS=$p;
    fi
    if [ ${ndata} -eq 20 ]; then
      WINDS=$p;
@@ -102,11 +104,11 @@ while read p; do
   ndata=$(( $ndata + 1 ))
 done < ${RUNdir}/info_to_nwps_coremodel.txt
 
-#export NWPSdir DEBUGGING DEBUG_LEVEL BATHYdb SHAPEFILEdb ARCHdir
+#export HOMEnwps DEBUGGING DEBUG_LEVEL BATHYdb SHAPEFILEdb ARCHdir
 #export DATAdir LOGdir VARdir OUTPUTdir RUNdir TMPdir RUNLEN
-#export NEST RTOFS ESTOFS WEB PLOT MODELCORE LOGdir SITEID WNA 
+#export NEST RTOFS STOFS WEB PLOT MODELCORE LOGdir SITEID WNA 
 #export WINDS INPUTdir  ISPRODUCTIO DATAdir
-#source ${NWPSdir}/parm/platform/set_platform.sh
+#source ${HOMEnwps}/parm/platform/set_platform.sh
 logrunup=${LOGdir}/runup.log
 echo " " | tee -a $logrunup
 echo "NWPS Processing CG${CGNUM} " | tee -a $logrunup
@@ -211,11 +213,12 @@ export COMOUT_CORRECT="${COMOUT_ROOT}/${REGION_ONLY}.${PDY_INPUT}/${COMOUT_WFO}"
      echo "date_stamp: ${date_stamp}"  | tee -a $logrunup
      CYCLErunup="${hh}${mm}" 
      CYCLErunupout="${hh}"
-     # nomenclature input file for run_runup.sh e.g 20m_contour_CG2.20150202_0000_MHX
+     # nomenclature input file for run_runup.sh e.g 20m_contour_cg2.20150202_0000_MHX
      fileor="${dpt_runup_contour}_contour_CG${CGNUM}"
-     filein="${dpt_runup_contour}_contour_CG${CGNUM}.${yyyy}${mon}${dd}_${CYCLErunup}_${SITEID}"
-     #fileout="${dpt_runup_contour}_CG${CGNUM}_runup.${yyyy}${mon}${dd}_${hh}${mm}_${SITEID}.txt"
-     #fileout="${WFO}_${NET}_${dpt_runup_contour}_CG${CGNUM}_runup.${yyyy}${mon}${dd}_${hh}${mm}"
+     filein="${dpt_runup_contour}_contour_cg${CGNUM}.${yyyy}${mon}${dd}_${CYCLErunup}_${SITEID}"
+     filecomout="${NET}.t${hh}z.${dpt_runup_contour}_contour_cg${CGNUM}.${siteid}.txt"
+     #fileout="${dpt_runup_contour}_cg${CGNUM}_runup.${yyyy}${mon}${dd}_${hh}${mm}_${SITEID}.txt"
+     #fileout="${WFO}_${NET}_${dpt_runup_contour}_cg${CGNUM}_runup.${yyyy}${mon}${dd}_${hh}${mm}"
      echo "filein: ${filein}"  | tee -a $logrunup
      cp -fvp ${RUNdir}/${fileor} .
      cp ${fileor} ${filein}    | tee -a $logrunup
@@ -236,7 +239,7 @@ export COMOUT_CORRECT="${COMOUT_ROOT}/${REGION_ONLY}.${PDY_INPUT}/${COMOUT_WFO}"
      COMOUTCYC="${COMOUT_CORRECT}/${cycle}/CG${CGNUM}"
      if [ "${SENDCOM}" == "YES" ]; then
         mkdir -p $COMOUTCYC
-        cp -fv  ${OUTDIRrunup}/${filein} ${COMOUTCYC}/${filein}
+        cp -fv  ${OUTDIRrunup}/${filein} ${COMOUTCYC}/${filecomout}
         cp -fv  ${OUTDIRrunup}/${FORT22} ${COMOUTCYC}/${FORT22}
         if [ "${SENDDBN}" == "YES" ]
         then
@@ -286,8 +289,8 @@ export COMOUT_CORRECT="${COMOUT_ROOT}/${REGION_ONLY}.${PDY_INPUT}/${COMOUT_WFO}"
 	 for parm in ${RUNUPparms}
 	 do
 	     cat ${parm}_final_runup.grib2 >> final_runup.grib2
-	     cp -f final_runup.grib2 ${COMOUTCYC}/${siteid}_nwps_CG${CGNUM}_${fullname}_RipRunup.grib2
-	     cp -f final_runup.grib2 ${NWPSDATA}/output/grib2/CG${CGNUM}/${siteid}_nwps_CG${CGNUM}_${fullname}_RipRunup.grib2
+	     cp -f final_runup.grib2 ${COMOUTCYC}/nwps.CG${CGNUM}_RipRunup.${siteid}.grib2
+	     cp -f final_runup.grib2 ${NWPSDATA}/output/grib2/CG${CGNUM}/nwps.CG${CGNUM}_RipRunup.${siteid}.grib2
 	 done
          #AW052917 Do not include runup output in general GRIB2 output, because it won't go over SBN yet.
          #cat final_runup.grib2 >> ${GRIB2file}
@@ -325,9 +328,6 @@ export COMOUT_CORRECT="${COMOUT_ROOT}/${REGION_ONLY}.${PDY_INPUT}/${COMOUT_WFO}"
          $DBNROOT/bin/dbn_alert MODEL NWPS_ASCII_RIPPROB ${job} ${COMOUTCYC}/${FORT23}
      fi
 
-     mkdir -p $GESOUT/riphist/${SITEID}
-     cp -fv  ${RIPDATA}/${CGCONT} ${GESOUT}/riphist/${SITEID}/${CGCONT}
-
      # TODO: 11/29/2016 - Tesing RIP GRIB2 encoding below
      SWAN_RIP_OUTPUT_FILE="${RIPDATA}/${FORT23}"
      rip_current_meta_template="${FIXnwps}/templates/RIP.meta"
@@ -359,9 +359,8 @@ export COMOUT_CORRECT="${COMOUT_ROOT}/${REGION_ONLY}.${PDY_INPUT}/${COMOUT_WFO}"
 	 ${WGRIB2} ${RIPDATA}/templates.grib2 -no_header -import_bin ${RIPDATA}/points.bin -grib_out ${RIPDATA}/final_rip.grib2
          #AW052917 Do not include runup output in general GRIB2 output, because it won't go over SBN yet.
          #cat ${RIPDATA}/final_rip.grib2 >> ${GRIB2file}
-	 #cp -f ${RIPDATA}/final_rip.grib2 ${COMOUTCYC}/${siteid}_nwps_CG${CGNUM}_${fullname}_RipRunup.grib2
-         cat ${RIPDATA}/final_rip.grib2 >> ${COMOUTCYC}/${siteid}_nwps_CG${CGNUM}_${fullname}_RipRunup.grib2
-         cat ${RIPDATA}/final_rip.grib2 >> ${NWPSDATA}/output/grib2/CG${CGNUM}/${siteid}_nwps_CG${CGNUM}_${fullname}_RipRunup.grib2
+         cat ${RIPDATA}/final_rip.grib2 >> ${COMOUTCYC}/nwps.CG${CGNUM}_RipRunup.${siteid}.grib2
+         cat ${RIPDATA}/final_rip.grib2 >> ${NWPSDATA}/output/grib2/CG${CGNUM}/nwps.CG${CGNUM}_RipRunup.${siteid}.grib2
      fi
      # TODO: 11/29/2016 - Tesing RIP GRIB2 encoding above
   else
@@ -386,7 +385,7 @@ then
   mkdir -p ${GRAPHICSdir}
 
   echo "Creating output plots"
-  ${NWPSdir}/ush/python/plot_nwps_run.sh ${SITEID}
+  ${HOMEnwps}/ush/python/plot_nwps_run.sh ${SITEID}
   export err=$?; err_chk 
 
   cycleout=$(awk '{print $1;}' ${RUNdir}/CYCLE)
@@ -422,9 +421,13 @@ then
   cp -vpf ${TEMPDIR}/*.png ${GRAPHICSdir}/.
   chmod 777 ${GRAPHICSdir}/*.png
   cd ${GRAPHICSdir}
-  figsTarFile="plots_CG${CGNUM}_${yyyy}${mon}${dd}${hh}.tar.gz"
+  #figsTarFile="plots_cg${CGNUM}_${yyyy}${mon}${dd}${hh}.tar.gz"
+  figsTarFile="nwps.t${hh}z.plots_cg${CGNUM}.${siteid}.tar.gz"
   tar cvfz ${figsTarFile} *.png
   cp ${figsTarFile} $COMOUTCYC/${figsTarFile}
+  if [ ${SENDDBN} = YES ]; then
+    ${DBNROOT}/bin/dbn_alert MODEL NWPS_PLOTS_TAR ${job} ${COMOUTCYC}/${figsTarFile}
+  fi
 fi
 
 #Sending grib2 files with gridded wave parameters to COMOUT
@@ -455,12 +458,13 @@ cd ${DATA}/output/grib2/CG${CGNUM}
      mm=$(cat mm)
 
      date_stamp="${yyyy}${mon}${dd}"
-     grib2File="${siteid}_nwps_CG${CGNUM}_${date_stamp}_${hh}${mm}.grib2"
+     grib2File="nwps.t${hh}z.CG${CGNUM}.${siteid}.grib2"
+     g2f=${grib2File,,}
      cycle=$(awk '{print $1;}' ${RUNdir}/CYCLE)
      COMOUTCYC="${COMOUT_CORRECT}/${cycle}/CG${CGNUM}"
      if [ "${SENDCOM}" == "YES" ]; then
         mkdir -p $COMOUTCYC
-        cp -fv  ${grib2File} ${COMOUTCYC}/${grib2File}
+        cp -fv  ${grib2File} ${COMOUTCYC}/${g2f}
         # Restart and other input files
         cp -fv  ${RUNdir}/inputCG${CGNUM} ${COMOUTCYC}/
         cp -fv  ${RUNdir}/${date_stamp}${cycle}.wnd ${COMOUTCYC}/
@@ -473,7 +477,7 @@ cd ${DATA}/output/grib2/CG${CGNUM}
         #cp -fv  ${RUNdir}/bc_CG${CGNUM} ${COMOUTCYC}/
 
         if [ "${SENDDBN}" == "YES" ]; then
-            ${DBNROOT}/bin/dbn_alert MODEL NWPS_GRIB $job ${COMOUTCYC}/${grib2File}
+            ${DBNROOT}/bin/dbn_alert MODEL NWPS_GRIB $job ${COMOUTCYC}/${g2f}
         fi
      fi
 
@@ -486,9 +490,9 @@ if [[ -d "${DATA}/output/spectra/CG${CGNUM}" ]]; then
    if [ "${SENDCOM}" == "YES" ]; then
       mkdir -p $COMOUTCYC
       for orig_file in ${spec2dFile}; do
-	suffix=$(echo "$orig_file" | cut -d '.' -f2)
-	new_spc2d="nwps.t${cycle}z.spc2d_${suffix}_CG${CGNUM}.${WFO}.txt"
-	cp -fv "$orig_file" "${COMOUTCYC}/${new_spc2d}"
+	    suffix=$(echo "$orig_file" | cut -d '.' -f2)
+	    new_spc2d="nwps.t${cycle}z.spc2d_${suffix}_cg${CGNUM}.${WFO}.txt"
+	    cp -fv "$orig_file" "${COMOUTCYC}/${new_spc2d}"
       done
    fi
   # ----------------------------------------
@@ -497,7 +501,7 @@ if [[ -d "${DATA}/output/spectra/CG${CGNUM}" ]]; then
   if [ "${SENDDBN}" == "YES" ]; then
     for file in ${spec2dFile}; do
       suffix=$(echo "$file" | cut -d '.' -f2)
-      new_spc2d="nwps.t${cycle}z.spc2d_${suffix}_CG${CGNUM}.${WFO}.txt"
+      new_spc2d="nwps.t${cycle}z.spc2d_${suffix}_cg${CGNUM}.${WFO}.txt"
       if [ -f "${COMOUTCYC}/${new_spc2d}" ]; then
         echo "Sending ${new_spc2d} to DBNet"
         $DBNROOT/bin/dbn_alert MODEL NWPS_ASCII_SPECTRA ${job} ${COMOUTCYC}/${new_spc2d}
@@ -513,7 +517,7 @@ fi
 #if [ "${WEB}" == "YES" ]
 #then
 #    echo "Sending output plots to Web" | tee -a $logfile
-#    ${NWPSdir}/src/grads/bin/send_to_web.sh ${SITEID} | tee -a $logfile
+#    ${HOMEnwps}/src/grads/bin/send_to_web.sh ${SITEID} | tee -a $logfile
 #    export WEB="YES"
 #else
 #    echo "Not sending images Web"  | tee -a $logfile
@@ -656,7 +660,7 @@ source ${USHnwps}/calc_runtime.sh
 export err=$?; err_chk
 echo " " | tee -a $logfile
 
-date +%s > ${VARdir}/total_end_secs.txt
+echo "$(perl -e 'print time')" > "${VARdir}/total_end_secs.txt"
 START=$(cat ${VARdir}/total_start_secs.txt)
 FINISH=$(cat ${VARdir}/total_end_secs.txt)
 PROCNAME="NWPS package"
@@ -665,6 +669,6 @@ export err=$?; err_chk
 
 echo " " | tee -a $logfile
 
-cd ${NWPSdir}/
+cd ${HOMEnwps}/
 #RemoveLockFile
 exit 0

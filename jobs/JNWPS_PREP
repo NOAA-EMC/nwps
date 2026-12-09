@@ -1,17 +1,17 @@
 #!/bin/sh
 date
-export PS4='$SECONDS ${0/\/nw.*\/nwps.*\/} + '
+export PS4='+ $SECONDS + ${0/\/nw.*\/nwps.*\/} + '
 set -xa
 
 # #############################################
 # SETUP NWPS SHELL VARIABLES
 # #############################################
-export DATA=$DATAROOT/p${model}_${WFO}_${envir}
+export DATA=$DATAROOT/p${model}_${WFO}_${envir}_${nwps_ver%.*}
 rm -rf $DATA
 mkdir $DATA
 cd $DATA
 
-curhour=$(date -u +%H)
+curhour=$($MDATE | cut -c 9-10)
 if [ $curhour -lt 12 ]; then CYCLE="00"; fi
 if [ $curhour -ge 12 ] && [ $curhour -lt 18 ]; then CYCLE="06"; fi
 if [ $curhour -ge 18 ] && [ $curhour -lt 22 ]; then CYCLE="12"; fi
@@ -77,6 +77,7 @@ setpdy.sh
 
 # Determine WFO's Region
 export REGION=$( grep ${WFO,,} ${PARMnwps}/wfo.tbl | cut -c1-2 | tr '[:upper:]' '[:lower:]' )
+export RUN=$( grep ${WFO,,} ${PARMnwps}/wfo.tbl | cut -c1-2 | tr '[:upper:]' '[:lower:]' )
 
 ##############################################
 # Define COM directory
@@ -87,22 +88,22 @@ export COMINm2=$(compath.py ${NET}/${nwps_ver}/${REGION}.${PDYm2}/${WFO})
 export COMINm3=$(compath.py ${NET}/${nwps_ver}/${REGION}.${PDYm3}/${WFO})
 export COMOUT=$(compath.py -o ${NET}/${nwps_ver}/${REGION}.${PDY}/${WFO})
 
-export GESIN=$(compath.py ${NET}/${nwps_ver}/${NET}.${PDY}/nwges)
-export GESINm1=$(compath.py ${NET}/${nwps_ver}/${NET}.${PDYm1}/nwges)
-export GESINm2=$(compath.py ${NET}/${nwps_ver}/${NET}.${PDYm2}/nwges)
-export GESOUT=$(compath.py -o ${NET}/${nwps_ver})/${NET}.${PDY}/nwges
-export GESOUTm1=$(compath.py -o ${NET}/${nwps_ver})/${NET}.${PDYm1}/nwges
-export GESOUTm2=$(compath.py -o ${NET}/${nwps_ver})/${NET}.${PDYm2}/nwges
+export GESIN=$(compath.py ${NET}/${nwps_ver}/${NET}.${PDY})
+export GESINm1=$(compath.py ${NET}/${nwps_ver}/${NET}.${PDYm1})
+export GESINm2=$(compath.py ${NET}/${nwps_ver}/${NET}.${PDYm2})
+export GESOUT=$(compath.py -o ${NET}/${nwps_ver})/${NET}.${PDY}
+export GESOUTm1=$(compath.py -o ${NET}/${nwps_ver})/${NET}.${PDYm1}
+export GESOUTm2=$(compath.py -o ${NET}/${nwps_ver})/${NET}.${PDYm2}
 
-export COMINgfs=${COMINgfs:-$(compath.py prod/gfs/${gfs_ver}/gfs.${PDY})}
-export COMINgfsm1=${COMINgfsm1:-$(compath.py prod/gfs/${gfs_ver}/gfs.${PDYm1})}
-export COMINwave=${COMINwave:-$(compath.py prod/gfs/${gfs_ver})}
-export COMINestofs=$(compath.py ${NET}/${nwps_ver}/ofs.${PDY}/estofs/${WFO}_output)
-export COMINestofsm1=$(compath.py ${NET}/${nwps_ver}/ofs.${PDYm1}/estofs/${WFO}_output)
-export COMINrtofs=$(compath.py ${NET}/${nwps_ver}/ofs.${PDY}/rtofs/${WFO}_output)
-export COMINrtofsm1=$(compath.py ${NET}/${nwps_ver}/ofs.${PDYm1}/rtofs/${WFO}_output)
-export COMINpsurge=$(compath.py ${NET}/${nwps_ver}/ofs.${PDY}/psurge/${WFO}_output)
-export COMINpsurgem1=$(compath.py ${NET}/${nwps_ver}/ofs.${PDYm1}/psurge/${WFO}_output)
+export COMINgfs=${COMINgfs:-$(compath.py gfs/${gfs_ver}/gfs.${PDY})}
+export COMINgfsm1=${COMINgfsm1:-$(compath.py gfs/${gfs_ver}/gfs.${PDYm1})}
+export COMINwave=${COMINwave:-$(compath.py gfs/${gfs_ver})}
+export COMIN_OFS_stofs=$(compath.py ${NET}/${nwps_ver}/ofs.${PDY}/stofs/${WFO}_output)
+export COMIN_OFS_stofsm1=$(compath.py ${NET}/${nwps_ver}/ofs.${PDYm1}/stofs/${WFO}_output)
+export COMIN_OFS_rtofs=$(compath.py ${NET}/${nwps_ver}/ofs.${PDY}/rtofs/${WFO}_output)
+export COMIN_OFS_rtofsm1=$(compath.py ${NET}/${nwps_ver}/ofs.${PDYm1}/rtofs/${WFO}_output)
+export COMIN_OFS_psurge=$(compath.py ${NET}/${nwps_ver}/ofs.${PDY}/psurge/${WFO}_output)
+export COMIN_OFS_psurgem1=$(compath.py ${NET}/${nwps_ver}/ofs.${PDYm1}/psurge/${WFO}_output)
 #--------------------------------------------------------------------------
 export dcom=${dcom:-${DCOMROOT}}
 
@@ -116,8 +117,6 @@ if [ "${SENDCOM}" = YES ]; then
 fi
 
 mkdir -p $COMIN $COMOUT $LOGdir $RUNdir $TMPdir $OUTPUTdir $ARCHdir $DATAdir $INPUTdir $VARdir $GESOUT
-
-env
 
 ##############################################
 # Execute the script

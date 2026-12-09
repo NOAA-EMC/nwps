@@ -26,11 +26,11 @@ export SHAPEFILEdb=${HOMEnwps}/fix/shapefile_db
 export DEBUGGING="FALSE"
 export ISPRODUCTION="TRUE"
 export SITETYPE="EMC"
-export ESTOFSTIMESTEP="1"
-export ESTOFSHOURS="180"
-export ESTOFSDOMAIN="262.00 23.0 0. 682 370 0.029326 0.027027"
-export ESTOFSNX="683"
-export ESTOFSNY="371"
+export STOFSTIMESTEP="1"
+export STOFSHOURS="180"
+export STOFSDOMAIN="262.00 23.0 0. 682 370 0.029326 0.027027"
+export STOFSNX="683"
+export STOFSNY="371"
 export RTOFSLON="262.00 282.00"
 export RTOFSLAT="23.0 33.00"
 export RTOFSDATFILE="pdef_ncep_global"
@@ -46,11 +46,16 @@ export SENDLDADALERTS="FALSE"
 
 ##Execute OFS script
 case ${OFSTYPE} in 
-    estofs)
+    stofs)
         export CYCLE="${CYC}"
-        ${USHnwps}/make_estofs.sh
+        ${USHnwps}/make_stofs.sh
         export err=$?; err_chk
         rm -rf ${RUNdir}/{*hourly,*hourly.spool}
+    ;;
+    stofs_cur)
+        export CYCLE="${CYC}"
+        ${USHnwps}/make_stofs_cur.sh
+        export err=$?; err_chk
     ;;
     rtofs)
         export CYCLE="00"
@@ -62,7 +67,6 @@ case ${OFSTYPE} in
         export CYCLE="00"
         ${USHnwps}/make_psurge.sh
         export err=$?; err_chk
-        rm -rf ${COMOUT}/${OFSTYPE}/{*hourly,*hourly.spool}
     ;;
     *)
         echo "\$OFS type not found"
@@ -70,19 +74,24 @@ case ${OFSTYPE} in
     ;;
 esac
 
-if [ $SENDDBN = YES ]; then
+if [ ${SENDDBN} = YES ] && [ "${OFSTYPE}" != "stofs_cur" ]; then
     rm -rf ${DATA}/tars
     mkdir ${DATA}/tars
     for i in ${COMOUT}/${OFSTYPE}/*_output; do
         if [ "${OFSTYPE}" == "psurge" ]; then
+            epoc_waterlevel_start_time=`cat ${COMOUT}/psurge/${i##*/}/psurge_waterlevel_start_time.txt`
+            wldateinname_t=$(date -d @${epoc_waterlevel_start_time} +"%Y%m%d%T" )
+            TARCYCLE=${wldateinname_t:8:2}
             find ${i}/ -name *txt -exec basename '{}' ';' >> ${DATA}/tars/${i##*/}.list
-            find ${i}/ -name *gz -exec basename '{}' ';' >> ${DATA}/tars/${i##*/}.list
+            find ${i}/ -name wave_psurge_waterlevel_*_${TARCYCLE}_*_e*.dat.tar.gz -exec basename '{}' ';' >> ${DATA}/tars/${i##*/}.list
         else
             find ${i}/ -name wave_${OFSTYPE}*_${CYCLE}_*dat -exec basename '{}' ';' > ${DATA}/tars/${i##*/}.list
             find ${i}/ -name *txt -exec basename '{}' ';' >> ${DATA}/tars/${i##*/}.list
+	    TARCYCLE=${CYCLE}
         fi
-
-        echo "tar cvf ${DATA}/tars/${i##*/}.tar -C ${i} -T ${DATA}/tars/${i##*/}.list; if [ "$?" = "0" ]; then mv ${DATA}/tars/${i##*/}.tar ${COMOUT}/${OFSTYPE}/; $DBNROOT/bin/dbn_alert MODEL NWPS_ASCII_TAR $job ${COMOUT}/${OFSTYPE}/${i##*/}.tar; fi" >> ${DATA}/tars/tar_cmdfile
+        
+	tarfilename=nwps.t${TARCYCLE}z.${i##*/}.tar
+        echo "tar cvf ${DATA}/tars/${tarfilename} -C ${i} -T ${DATA}/tars/${i##*/}.list; if [ "$?" = "0" ]; then mv ${DATA}/tars/${tarfilename} ${COMOUT}/${OFSTYPE}/; $DBNROOT/bin/dbn_alert MODEL NWPS_ASCII_TAR $job ${COMOUT}/${OFSTYPE}/${tarfilename}; fi" >> ${DATA}/tars/tar_cmdfile
     done
     #aprun -n24 -N24 -j1 -d1 cfp ${DATA}/tars/tar_cmdfile
     mpiexec -np 24 --cpu-bind verbose,core cfp ${DATA}/tars/tar_cmdfile

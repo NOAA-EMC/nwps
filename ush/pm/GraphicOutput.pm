@@ -79,7 +79,7 @@ our $PATH=$ENV{PATH};
 use Archive qw(archiveFiles);
 
 # Setup our NWPS env
-my $NWPSdir = $ENV{'HOMEnwps'};
+my $HOMEnwps = $ENV{'HOMEnwps'};
 my $DATA = $ENV{'DATA'};
 my $ISPRODUCTION = $ENV{'ISPRODUCTION'};
 my $DEBUGGING = $ENV{'DEBUGGING'};
@@ -150,9 +150,9 @@ our (@dataMag,@dataDir);#resulting data (magnitude,direction) from the vector co
 if((${NWPSplatform} eq 'WCOSS') || (${NWPSplatform} eq 'DEVWCOSS')) {
     my $infoFile02 = "${RUNdir}/info_to_nwps_coremodel.txt";
     open IN, "<$infoFile02"  or die "Cannot open: $!";
-    our ($NWPSdir, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir);
+    our ($HOMEnwps, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir);
     our ($DATAdir, $LOGdir, $VARdir, $OUTPUTdir, $RUNdir, $TMPdir, $RUNLEN);
-    our ($NESTS, $RTOFS, $ESTOFS, $WEB, $PLOT, $MODELCORE, $LOGdir, $SITEID);
+    our ($NESTS, $RTOFS, $STOFS, $WEB, $PLOT, $MODELCORE, $LOGdir, $SITEID);
     our ($WNA, $WINDS, $INPUTdir, $ISPRODUCTIO, $DATAdir, $siteid, $GEN_NETCDF);
     our ($USERDELTAC);
     
@@ -161,7 +161,7 @@ if((${NWPSplatform} eq 'WCOSS') || (${NWPSplatform} eq 'DEVWCOSS')) {
 	$ndata+=1;
 	chomp($_);
 	if ($ndata ==1) {
-	    $NWPSdir=$_;
+	    $HOMEnwps=$_;
 	}
 	if ($ndata ==2) {
 	    $ISPRODUCTIO=$_;
@@ -215,7 +215,7 @@ if((${NWPSplatform} eq 'WCOSS') || (${NWPSplatform} eq 'DEVWCOSS')) {
 	    $RTOFS=$_;
 	}
 	if ($ndata ==19) {
-	    $ESTOFS=$_;
+	    $STOFS=$_;
 	}
 	if ($ndata ==20) {
 	    $WINDS=$_;
@@ -242,9 +242,9 @@ if((${NWPSplatform} eq 'WCOSS') || (${NWPSplatform} eq 'DEVWCOSS')) {
     }
     close IN;
 
-#print "$NWPSdir, $ISPRODUCTIO, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir\n";
+#print "$HOMEnwps, $ISPRODUCTIO, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir\n";
 #print "$DATAdir, $INPUTdir, $LOGdir, $VARdir, $OUTPUTdir, $RUNdir, $TMPdir, $RUNLEN, $WNA\n";
-#print "$NESTS, $RTOFS, $ESTOFS, $WINDS, $WEB, $PLOT, $MODELCORE, $LOGdir, $SITEID, $DATAdir\n";
+#print "$NESTS, $RTOFS, $STOFS, $WINDS, $WEB, $PLOT, $MODELCORE, $LOGdir, $SITEID, $DATAdir\n";
 #print "$GEN_NETCDF\n";
 #codeGraphicOutput02
     my ($ARCHBITS, $MPIEXEC, $OPAL_PREFIX, $GADDIR, $GRIBMAP, $NCDUMP, $NCGEN, $GRADS);
@@ -379,10 +379,13 @@ sub graphicOutputProcessing (%){
     if( ! $g2log ){
 	Logs::bug("ERROR - Cannot create file ${g2logfname}",6);
     }
-    system("date +%s > ${VARdir}/grib2_start_secs.txt");
+    open my $fh, '>', "$VARdir/grib2_start_secs.txt"
+	    or die "ERROR: Could not open $VARdir/grib2_start_secs.txt: $!\n";
+    print $fh time, "\n";
+    close $fh;
     
     print G2LOG "Startring GRIB2 encoding process for raw SWAN output\n";
-    system("date -u >> ${g2logfname}");
+    print G2LOG scalar gmtime(), " UTC\n";
     
     system ("mkdir -pv ${OUTPUTdir}/grib2/CG${cgnum} >> ${g2logfname}");
     system ("mkdir -pv ${OUTPUTdir}/grib2/raw_swan_output_CG${cgnum} >> ${g2logfname}");
@@ -552,24 +555,24 @@ sub graphicOutputProcessing (%){
 	# The BIN file is sequence of floating point values readable by GRADS, WGRIB2, CDO, DEGRIB, C and Fortran processing programs
 	if ($num_componets == 1) {
 	    if($set_exception_value == 1) {
-		system("swan_out_to_bin -v --meta-template=${g2DataType}.meta -n\"${swan_nan_value}\" -e\"${g2_nan_value}\" ${SWANCGIDFILE} ${g2_num_data_points} ${g2_time_step} ${num_componets} ${g2_run_len} >> ${g2logfname}" );
+		system("nwps_utils_swan_out_to_bin -v --meta-template=${g2DataType}.meta -n\"${swan_nan_value}\" -e\"${g2_nan_value}\" ${SWANCGIDFILE} ${g2_num_data_points} ${g2_time_step} ${num_componets} ${g2_run_len} >> ${g2logfname}" );
 	    }
 	    elsif($set_exception_lt_value == 1) {
-		system("swan_out_to_bin -v --meta-template=${g2DataType}.meta -l\"${swan_nan_value}\" -e\"${g2_nan_value}\" ${SWANCGIDFILE} ${g2_num_data_points} ${g2_time_step} ${num_componets} ${g2_run_len} >> ${g2logfname}" );
+		system("nwps_utils_swan_out_to_bin -v --meta-template=${g2DataType}.meta -l\"${swan_nan_value}\" -e\"${g2_nan_value}\" ${SWANCGIDFILE} ${g2_num_data_points} ${g2_time_step} ${num_componets} ${g2_run_len} >> ${g2logfname}" );
 	    }
 	    else {
-		system("swan_out_to_bin -v --meta-template=${g2DataType}.meta ${SWANCGIDFILE} ${g2_num_data_points} ${g2_time_step} ${num_componets} ${g2_run_len} >> ${g2logfname}" );
+		system("nwps_utils_swan_out_to_bin -v --meta-template=${g2DataType}.meta ${SWANCGIDFILE} ${g2_num_data_points} ${g2_time_step} ${num_componets} ${g2_run_len} >> ${g2logfname}" );
 	    }
 	}
 	else { # WIND and VEL
 	    if($set_exception_value == 1) {
-		system("swan_out_to_bin -v --meta-template1=${g2DataType}_dir.meta --meta-template2=${g2DataType}_mag.meta -n\"${swan_nan_value}\" -e\"${g2_nan_value}\" ${SWANCGIDFILE} ${g2_num_data_points} ${g2_time_step} ${num_componets} ${g2_run_len} dir mag speeddir >> ${g2logfname}" );
+		system("nwps_utils_swan_out_to_bin -v --meta-template1=${g2DataType}_dir.meta --meta-template2=${g2DataType}_mag.meta -n\"${swan_nan_value}\" -e\"${g2_nan_value}\" ${SWANCGIDFILE} ${g2_num_data_points} ${g2_time_step} ${num_componets} ${g2_run_len} dir mag speeddir >> ${g2logfname}" );
 	    }
 	    elsif($set_exception_lt_value == 1) {
-		system("swan_out_to_bin -v --meta-template1=${g2DataType}_dir.meta --meta-template2=${g2DataType}_mag.meta -l\"${swan_nan_value}\" -e\"${g2_nan_value}\" ${SWANCGIDFILE} ${g2_num_data_points} ${g2_time_step} ${num_componets} ${g2_run_len} dir mag speeddir >> ${g2logfname}" );
+		system("nwps_utils_swan_out_to_bin -v --meta-template1=${g2DataType}_dir.meta --meta-template2=${g2DataType}_mag.meta -l\"${swan_nan_value}\" -e\"${g2_nan_value}\" ${SWANCGIDFILE} ${g2_num_data_points} ${g2_time_step} ${num_componets} ${g2_run_len} dir mag speeddir >> ${g2logfname}" );
 	    }
 	    else {
-		system("swan_out_to_bin -v --meta-template1=${g2DataType}_dir.meta --meta-template2=${g2DataType}_mag.meta ${SWANCGIDFILE} ${g2_num_data_points} ${g2_time_step} ${num_componets} ${g2_run_len} dir mag speeddir >> ${g2logfname}" );
+		system("nwps_utils_swan_out_to_bin -v --meta-template1=${g2DataType}_dir.meta --meta-template2=${g2DataType}_mag.meta ${SWANCGIDFILE} ${g2_num_data_points} ${g2_time_step} ${num_componets} ${g2_run_len} dir mag speeddir >> ${g2logfname}" );
 	    }
 	}
 
@@ -577,7 +580,7 @@ sub graphicOutputProcessing (%){
 	system("cat ${SWANCGIDFILE}_template.grib2 >> templates.grib2");
     }
 
-    my $g2out = "${siteid}_nwps_CG${cgnum}_${g2YEAR}${g2MONTH}${g2DAY}_${g2HOUR}${g2MINUTE}.grib2";
+    my $g2out = "nwps.t${g2HOUR}z.CG${cgnum}.${siteid}.grib2";
     print G2LOG "Creating GRIB2 output file: ${OUTPUTdir}/grib2/CG${cgnum}/${g2out}\n";
     system("${WGRIB2} templates.grib2 -no_header -import_bin output.bin -grib_out ${OUTPUTdir}/grib2/CG${cgnum}/${g2out} >> ${g2logfname}");
     
@@ -588,8 +591,11 @@ sub graphicOutputProcessing (%){
 	system ("rmdir ${OUTPUTdir}/grib2/raw_swan_output_CG${cgnum} >> ${g2logfname}");
     }
     
-    system("date -u >> ${g2logfname}");
-    system("date +%s > ${VARdir}/grib2_end_secs.txt");
+    print G2LOG scalar gmtime(), " UTC\n";
+    open my $fh, '>', "$VARdir/grib2_end_secs.txt"
+	    or die "ERROR: Could not open $VARdir/grib2_end_secs.txt: $!\n";
+    print $fh time, "\n";
+    close $fh;
     print G2LOG "GRIB2 encoding complete\n";
     close(G2LOG);
     Logs::bug("GRIB2 encoding complete",1);
@@ -604,7 +610,10 @@ sub graphicOutputProcessing (%){
         if( ! $spclog ){
      	    Logs::bug("ERROR - Cannot create file ${spectralogfname}",6);
         }
-        system("date +%s > ${VARdir}/spectra1d_start_secs.txt");
+        open my $fh, '>', "$VARdir/spectra1d_start_secs.txt" 
+		or die "ERROR: Could not open $VARdir/spectra1d_start_secs.txt: $!\n";
+	print $fh time, "\n";
+	close $fh;
         print SPCLOG "Startring spectra 1d encoding process for raw SWAN output\n";
     
         chdir("${RUNdir}");
@@ -656,10 +665,13 @@ sub graphicOutputProcessing (%){
 
         if( $spc1dYorN eq 'YES' && $hasspcerror eq 'FALSE' ) { 
 	    print SPCLOG "Plotting spectra-1d images\n";
-	    #system("${NWPSdir}/ush/grads/bin/plot_specta.sh ${cgnum} >> ${LOGdir}/spectra1d_encoding.log 2>&1"); 
-	    #AW020117 system("${NWPSdir}/ush/python/plot_specta.sh ${cgnum} >> ${LOGdir}/spectra1d_encoding.log 2>&1"); 
+	    #system("${HOMEnwps}/ush/grads/bin/plot_specta.sh ${cgnum} >> ${LOGdir}/spectra1d_encoding.log 2>&1"); 
+	    #AW020117 system("${HOMEnwps}/ush/python/plot_specta.sh ${cgnum} >> ${LOGdir}/spectra1d_encoding.log 2>&1"); 
         }
-        system("date +%s > ${VARdir}/spectra1d_end_secs.txt");
+        open my $fh, '>', "$VARdir/spectra1d_end_secs.txt" 
+		or die "ERROR: Could not open $VARdir/spectra1d_end_secs.txt: $!\n";
+	print $fh time, "\n";
+	close $fh;
         print SPCLOG "Specta 1d processing complete\n";
         close(SPCLOG);
         Logs::bug("Specta 1d processing complete",1);
@@ -675,7 +687,12 @@ sub graphicOutputProcessing (%){
     if( ! $prtlog ){
 	Logs::bug("ERROR - Cannot create file ${partitionlogfname}",6);
     }
-    system("date +%s > ${VARdir}/partition_start_secs.txt");
+    open(my $fh, '>', "$ENV{VARdir}/partition_start_secs.txt") 
+    or die "Could not open file: $!";
+
+    print $fh time();
+
+    close($fh);
     print PRTLOG "Startring partition encoding process for raw SWAN output\n";
     
     chdir("${RUNdir}");
@@ -702,7 +719,12 @@ sub graphicOutputProcessing (%){
     }
     
     Logs::bug("Starting netCDF encoding",1);
-    system("date +%s > ${VARdir}/netcdf_start_secs.txt");
+    open(my $fh, '>', "$ENV{VARdir}/netcdf_start_secs.txt")
+    or die "Could not open file: $!";
+
+    print $fh time();
+
+    close($fh);
     chdir ("${OUTPUTdir}/grid/");
     &createHeader("CG$cgnum");
     foreach (@{$CG{OUTPUTDATATYPES}}) {
@@ -730,7 +752,12 @@ sub graphicOutputProcessing (%){
 	print PRTLOG "=====printAndShipNetCdfFile DONE \n";
     undef (@netCdfData);
     undef @header;
-    system("date +%s > ${VARdir}/netcdf_end_secs.txt");
+    open(my $fh, '>', "$ENV{VARdir}/netcdf_end_secs.txt")
+    or die "Could not open file: $!";
+
+    print $fh time();
+
+    close($fh);
     Logs::bug("netCDF encoding complete",1);
     Logs::bug("end graphicOutputProcessing",1);
     close(PRTLOG);
@@ -753,7 +780,7 @@ sub createHeader {
     if( ! TEMP ) {
 	Logs::err("ERROR - Could not open netCDF template ${template}, halting run.",1);
     }
-    
+
     @header=<TEMP>;
     close TEMP;
     chomp(@header);

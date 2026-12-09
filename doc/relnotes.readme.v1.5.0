@@ -1,0 +1,331 @@
+release Notes:  nwps v1.5.0 - released to NCO on April 27, 2026
+
+Where is the release tag on subversion/git/vlab?
+https://github.com/NOAA-EMC/nwps/tree/prod/v1.5
+
+List of external software used (anything outside of your vertical structure), 
+including compilers and version numbers for everything. Software used must be 
+a minimal list of modules/versions specified per job:
+
+NOTE: External building for: emapf-c degrib and gd are not happening in v1.5.0 compared to v1.4.23  
+
+jnwps_ofs_prep.ecf/jnwps_rtofs_prep.ecf/jnwps_estofs_prep.ecf/jnwps_psurge_prep.ecf:
+craype-x86-rome
+libfabric/1.20.1
+craype-network-ofi
+envvar/1.0
+prod_envir/2.0.6
+prod_util/2.0.14
+PrgEnv-intel/8.3.3
+craype/2.7.8
+intel/19.1.3.304
+cray-mpich/8.1.7
+cray-pals/1.0.12
+cfp/2.0.4
+wgrib2/2.0.8
+proj/7.1.0
+geos/3.8.1
+libjpeg/9c
+python/3.8.6
+iobuf/2.0.10 (H)
+emapf-c/1.0.0
+libiconv/1.16
+degrib/2.28.0
+
+jnwps_prep.ecf:
+craype-x86-rome
+libfabric/1.20.1
+craype-network-ofi
+envvar/1.0
+prod_envir/2.0.6
+prod_util/2.0.14
+PrgEnv-intel/8.3.3
+craype/2.7.8
+intel/19.1.3.304
+cray-pals/1.0.12
+wgrib2/2.0.8
+
+jnwps_forecast_cg1.ecf:
+craype-x86-rome
+libfabric/1.20.1
+craype-network-ofi
+envvar/1.0
+prod_envir/2.0.6
+prod_util/2.0.14
+PrgEnv-intel/8.3.3
+intel/19.1.3.304
+cray-pals/1.0.12
+wgrib2/2.0.8
+craype/2.7.17
+cray-mpich/8.1.19
+geos/3.8.1
+python/3.12.0
+ve/nwps/1.5
+jasper/2.0.25
+libpng/1.6.37
+zlib/1.2.11
+w3nco/2.4.1
+cfp/2.0.4
+iobuf/2.0.10
+
+
+jnwps_post_cg1.ecf:
+craype-x86-rome
+libfabric/1.20.1
+craype-network-ofi
+envvar/1.0
+prod_envir/2.0.6
+prod_util/2.0.14
+intel/19.1.3.304
+wgrib2/2.0.8
+cfp/2.0.4
+PrgEnv-intel/8.1.0
+cray-pals/1.0.17
+cpe/21.09
+proj/7.1.0
+geos/3.8.1
+libjpeg/9c
+craype/2.7.17
+cray-mpich/8.1.19
+python/3.12.0
+ve/nwps/1.5
+
+jnwps_prdgen_cg1.ecf, jnwps_prdgen_cgn.ecf, jnwps_prdgen_cg0.ecf
+craype-x86-rome
+libfabric/1.20.1
+craype-network-ofi
+envvar/1.0
+prod_envir/2.0.6
+prod_util/2.0.14
+PrgEnv-intel/8.3.3
+craype/2.7.8
+intel/19.1.3.304
+cray-pals/1.0.12
+wgrib2/2.0.8
+libjpeg/9c
+grib_util/1.2.2
+util_shared/1.4.0
+
+jnwps_wavetrack_cg1.ecf:
+craype-x86-rome
+libfabric/1.20.1
+craype-network-ofi
+envvar/1.0
+prod_envir/2.0.6
+prod_util/2.0.14
+intel/19.1.3.304
+wgrib2/2.0.8
+cfp/2.0.4
+PrgEnv-intel/8.1.0
+cray-pals/1.0.17
+cpe/21.09
+proj/7.1.0
+geos/3.8.1
+libjpeg/9c
+craype/2.7.17
+cray-mpich/8.1.19
+python/3.12.0
+ve/nwps/1.5
+iobuf/2.0.10
+
+jnwps_forecast_cgn.ecf:
+craype-x86-rome
+libfabric/1.20.1
+craype-network-ofi
+envvar/1.0
+prod_envir/2.0.6
+prod_util/2.0.14
+PrgEnv-intel/8.3.3
+intel/19.1.3.304
+cray-pals/1.0.12
+wgrib2/2.0.8
+craype/2.7.17
+cray-mpich/8.1.19
+geos/3.8.1
+python/3.12.0
+ve/nwps/1.5
+jasper/2.0.25
+libpng/1.6.37
+zlib/1.2.11
+w3nco/2.4.1
+cfp/2.0.4
+iobuf/2.0.10
+
+jnwps_post_cgn.ecf:
+craype-x86-rome
+libfabric/1.20.1
+craype-network-ofi
+envvar/1.0
+prod_envir/2.0.6
+prod_util/2.0.14
+intel/19.1.3.304
+wgrib2/2.0.8
+cfp/2.0.4
+PrgEnv-intel/8.1.0
+cray-pals/1.0.17
+cpe/21.09
+proj/7.1.0
+geos/3.8.1
+libjpeg/9c
+craype/2.7.17
+cray-mpich/8.1.19
+python/3.12.0
+ve/nwps/1.5
+
+
+
+List of all code/scripts modified with this release (relative to v1.4.23)
+
+Updated model version to v1.5.0
+versions/build.ver
+versions/run.ver
+
+Updated documentatio
+docs/relnotes.readme.v1.5.0 (new)
+
+Modified scripts to account for changes
+
+fix/
+new fix files to support moving to unstructured meshes in 12 domains and 1 domain to a new higher resolution domain for SEW
+new bathy_slope files to account for new runup points in new domains
+
+ush/
+scripts to account for stofs 2d global current
+modified swanexe file to account for all swan/punswan changes due to domain change
+python script changes to make sure python upgrade to 3.12 doesn't break code
+
+parm/
+added details of 20m bathy points for runup
+
+ecf/
+updated scripts to resolve Bigzilla 1178
+
+sorc/
+changes to resolve bugzillas, remove unnecessary library builds and adding O2 flags.
+get_external script changes to account for new fix files
+
+
+BUGAZILA FIXES:
+1166 Better handling of 0 byte grib2 files from upstream in jnwps_rtofs_prep job
+PR https://github.com/NOAA-EMC/nwps/pull/46 is merged 
+
+1089 jnwps_post_cgn didn't fail with a FATAL ERROR
+PR: https://github.com/NOAA-EMC/nwps/pull/51
+
+1174 executable names should match the sorc directory structure
+PR:  https://github.com/NOAA-EMC/nwps/pull/44 
+
+1163 - jnwps_estofs_prep does not abort after the job fails
+ PR https://github.com/NOAA-EMC/nwps/pull/46
+  
+1170 -check all flag to makefiles
+PR https://github.com/NOAA-EMC/nwps/pull/48 is merged. Complete?  YES
+
+1178 - Use dynamic job number (-n) setting for aprun and cfp
+PR: 
+
+1158 Remove ".ecf" from file extension of NWPS ex-scripts
+Done - resolved before. 
+
+364 Remove GOTO statements
+Not started, we will work on auxiliary fortran codes not the swan source codes as it need significant changes, this is agreed in a meeting with Steven Earl and NCO.
+Rip current has no go-tos, 
+Runup has no go-tos. External building of degrib, gd and emapf-c has also been removed which reduced the goto statements. 
+
+
+What changes were made to the above code/scripts to support the new architecture?
+changes can be tracked on github, and are also listed above
+
+Were any other changes made that aren’t directly related to the transition?
+No
+
+Are there any changes to incoming data needs or outgoing products? 
+Yes, dependence on stofs 2d global currents as upstream data
+
+If output filenames are changing, list the current and new filename
+no new filename changes , new products listed in PNS:
+https://www.weather.gov/media/notification/pdf_2026/pns26-10_NWPSv1.5.0.pdf
+
+Compute resource information, for every job:
+*** Providing PBS and/or ecFlow submission scripts as part of release tag is preferred; 
+if they are provided then resource information is not needed in the release notes.
+
+
+Runtime changes compared to current production
+Spreadsheet: https://docs.google.com/spreadsheets/d/1akKlS7_k2_nvdX-qZ_PdiDW13O95JhoB85tMeJA4QY0/edit?gid=2089058307#gid=2089058307
+
+Disk space required per day or per cycle; data retention on disk will remain the same unless otherwise requested.
+  
+COM (total on WCOSS disk)
+5.1T (6 days) Operational (v1.4)
+6.3T (6 days) Upgrade (v1.5)
+    COM data to NOMADS/ftpprd*
+59G (per day) Operational (v1.4)
+72G (per day) Upgrade (v1.5)
+    
+    WMO headed data
+9.7G (per day) Operational (v1.4)
+10.6G (per day) Upgrade (v1.5)
+
+DATA
+575G (per day) Operational (v1.4)
+743G (per day) Upgrade (v1.5)
+
+Package
+5.9G
+6.2G
+
+HPSS**
+75G (per day) Operational (v1.4)
+110G (per day) Upgrade (v1.5)
+
+NOMADS
+59G (per day) Operational (v1.4)
+70G (per day) Upgrade (v1.5)
+
+
+Dissemination will remain the same unless otherwise communicated to NCO and a PNS/SCN issued
+PNS has been linked above
+
+HPSS archive retention will remain the same unless approval granted by HPCRAC
+Unchanged relative to v`.4.13
+
+What are your up and downstream dependencies?
+Unchanged relative to v1.4.11
+Upstream: GFE forecaster wind fields from DCOM.
+          GFS v16.3
+          STOFS v2.5
+          Seaice_analysis v4.5
+          RTOFS v2.5
+          PSURGE v3.1
+Downstream: None.
+
+Provide a pointer to your COMOUT directory that was used during testing: 
+/lfs/h1/emc/ptmp/saeideh.banihashemi/com/nwps/v1.5.0
+
+
+IMPLEMENTATION INSTRUCTIONS
+
+I) Checking out the code from github
+
+Make the home directory for the model in $NWROOT:
+> mkdir nwps
+> cd nwps
+
+Clone the NWPS code from the following Github repo, and checkout the release tag:
+> git clone --branch prod/v1.5 git@github.com:NOAA-EMC/nwps.git
+
+II) Building the executables
+
+First define the path variable ${HOMEnwps} in your profile file, which points to the base of the code checked out under (I) above.
+> export HOMEnwps=$(pwd)
+
+Next, change directory to ${HOMEnwps}/sorc/, and execute the general NWPS install script. This single step will install the total 
+package, including all libraries and binary compilations:
+
+> cd ${HOMEnwps}/sorc
+> ./make_NWPS.sh
+
+Once the compilations are done, all executables are moved to ${HOMEnwps}/exec, and the system will be ready.
+
+

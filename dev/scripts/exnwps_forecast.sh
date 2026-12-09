@@ -32,7 +32,7 @@
   echo '                      ****** NWPSYSTEM SCRIPT ******'
   echo '                      ******************************'
   echo ' '
-  echo "Starting at : `date`"
+  echo "Starting at : $($MDATE)"
   [[ "$LOUD" = YES ]] && set -x
 
 source ${USHnwps}/nwps_config.sh
@@ -40,19 +40,20 @@ export err=$?; err_chk
 ${USHnwps}/nwps_coremodel_cg${N,,}.pl
 export err=$?; err_chk
 
+# Copy any final forecaster warnings out to COMOUT and GESOUT
 hh=`cat ${RUNdir}/CYCLE`
 
 inputparm="${RUNdir}/inputCG1"
 if [ ! -e ${inputparm} ]
 then
-   msg="FATAL ERROR: Missing inputCG1 file. Cannot open ${inputparm}"
+   msg="FATAL ERROR:Missing inputCG1 file. Cannot open ${inputparm}"
    postmsg $jlogfile "$msg"
    export err=1; err_chk
 fi
 
 
-# 1) Parse YYYY MM DD HH MM from the INPGRID WIND line
-init="$(awk '/^INPGRID[[:space:]]+WIND/{print $11; exit}' "$inputparm")"  # e.g., 20250911.1800
+# 1) Parse YYYY MM DD HH MM from the INPGRID WIND line (11th field)
+init="$(awk '/^INPGRID[[:space:]]+WIND/{print $11; exit}' "$inputparm")"
 ts="${init//[^0-9]/}"
 yyyy="${ts:0:4}"; mon="${ts:4:2}"; dd="${ts:6:2}"; hh="${ts:8:2}"; mm="${ts:10:2}"
 
@@ -66,10 +67,10 @@ fi
 export PDY_INPUT="${yyyy}${mon}${dd}"
 
 # Prefer workflow cycle file; fallback to parsed hour
-cycleout="$(awk 'NR==1{print $1}' "${RUNdir}/CYCLE" 2>/dev/null || true)"
-[ -z "${cycleout}" ] && cycleout="${hh}"
-cycleout="$(printf '%02d' "${cycleout#0}")"
-export cycleout
+cycle="$(awk 'NR==1{print $1}' "${RUNdir}/CYCLE" 2>/dev/null || true)"
+[ -z "${cycle}" ] && cycle="${hh}"
+cycle="$(printf '%02d' "${cycle#0}")"
+export cycle
 
 # 3) Rebuild COMOUT for the correct day from the existing COMOUT path
 COMOUT_WFO="$(basename -- "$COMOUT")"            # -> <WFO> (site folder, e.g., box)

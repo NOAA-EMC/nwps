@@ -1,13 +1,11 @@
-#PBS -N nwps_%FAMILY1%_forecast_cg1
+#PBS -N nwps_%FAMILY1%_forecast_cg1%VER:""%
 #PBS -j oe
 #PBS -S /bin/bash
 #PBS -q %QUEUE%
 #PBS -A %PROJ%-%PROJENVIR%
-#PBS -l walltime=03:00:00
+#PBS -l walltime=01:20:00
 #PBS -l place=vscatter,select=2:ncpus=72:mpiprocs=72:ompthreads=1:mem=230GB
 #PBS -l debug=true
-
-# #PBS -l place=vscatter,select=2:ncpus=72:mem=230GB
 
 export model=nwps
 
@@ -19,7 +17,9 @@ module load intel/${intel_ver}
 module load cray-pals/${cray_pals_ver}
 module load cray-mpich/${cray_mpich_ver}
 module load wgrib2/${wgrib2_ver}
-module load python/${python_ver}
+module load hdf5-B/${hdf5_B_ver}
+module load netcdf-B/${netcdf_B_ver}
+module load ve/nwps/${ve_ver}
 module load jasper/${jasper_ver}
 module load libpng/${libpng_ver}
 module load zlib/${zlib_ver}
@@ -27,20 +27,6 @@ module load w3nco/${w3nco_ver}
 module load cfp/${cfp_ver}
 module load perl/${perl_ver}
 module list
-
-PATH=${NWPSdir}/lib/netcdf/${netcdf_ver}/bin:$PATH
-PATH=${NWPSdir}/lib/hdf5/${hdf5_ver}/bin:$PATH
-LD_LIBRARY_PATH=${NWPSdir}/lib/netcdf/${netcdf_ver}/lib:$LD_LIBRARY_PATH
-LD_LIBRARY_PATH=${NWPSdir}/lib/hdf5/${hdf5_ver}/lib:$LD_LIBRARY_PATH
-
-NETCDF_VERSION=${netcdf_ver}
-NetCDF=${NWPSdir}/lib/netcdf/${netcdf_ver}
-NETCDF_ROOT=${NWPSdir}/lib/netcdf/${netcdf_ver}
-HDF5_ROOT=${NWPSdir}/lib/hdf5/${hdf5_ver}
-NETCDF_LIBRARIES=${NWPSdir}/lib/netcdf/${netcdf_ver}/lib
-HDF5_LIBRARIES=${NWPSdir}/lib/hdf5/${hdf5_ver}/lib
-NETCDF_INCLUDES=${NWPSdir}/lib/netcdf/${netcdf_ver}/include
-HDF5_INCLUDES=${NWPSdir}/lib/hdf5/${hdf5_ver}/include
 
 export FORT_BUFFERED=true
 export NWPSplatform="WCOSS"

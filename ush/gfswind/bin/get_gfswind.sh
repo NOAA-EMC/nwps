@@ -23,6 +23,7 @@
 # NOTE: This script is modified for use with WCOSS versions 
 #
 # -----------------------------------------------------------
+set -xa
 
 # Check to see if our SITEID is set
 if [ "${SITEID}" == "" ]
@@ -138,25 +139,13 @@ CYCLE="00"
 # Check for command line CYCLE
 if [ $# -ge 1 ]; then CYCLE="$1"; fi
 
-#AW # Adjust to the correct cycle if the user has not specified a date for arg 4
-#AW if [ $# -lt 4 ]
-#AW then
-#AW     curhour=$(date -u +%H)
-#AW     if [ $curhour -lt 12 ]; then CYCLE="00"; fi
-#AW     if [ $curhour -ge 12 ] && [ $curhour -lt 18 ]; then CYCLE="06"; fi
-#AW     if [ $curhour -ge 18 ] && [ $curhour -lt 22 ]; then CYCLE="12"; fi
-#AW     if [ $curhour -ge 22 ]; then CYCLE="18"; fi
-#AW     echo ""
-#AW     echo "INFO - Current hour is ${curhour}, setting model cycle to ${CYCLE}"
-#AW fi
-
 HOURS="${GFSHOURS}"
 if [ $# -ge 2 ]; then HOURS="$2"; fi
 
 TIMESTEP="${GFSTIMESTEP}"
 if [ $# -ge 3 ]; then TIMESTEP="$3"; fi
 
-if [ -z ${PDY} ]; then export PDY=$(date +%Y%m%d); fi
+if [ -z ${PDY} ]; then export PDY=$($NDATE); fi
 
 # Set the date stamp using the system Z time
 YYYY=$(echo $PDY|cut -c1-4)
@@ -275,7 +264,7 @@ function MakeClip() {
     cat ${CLIPdir}/VGRD.dat >> ${CLIPdir}/UV.dat
     
     echo "Writing DAT file" | tee -a ${LOGfile} 2>&1    
-    ${EXECnwps}/fix_ascii_point_data ${CLIPdir}/UV.dat 9.999e+20 0.0 ${swan_uv_ofile}
+    ${EXECnwps}/nwps_utils_fix_ascii_point_data ${CLIPdir}/UV.dat 9.999e+20 0.0 ${swan_uv_ofile}
     
     echo "Copying SWAN input files ${INGESTdir}" | tee -a ${LOGfile}
     cp -pfv ${swan_uv_ofile} ${INGESTdir}/. | tee -a ${LOGfile}
@@ -374,10 +363,6 @@ then
     exit 1
 fi
 
-#original
-#epoc_time=$(${WGRIB2} -d 1 -unix_time ${SPOOLdir}/${file} | grep "1:0:unix" | awk -F= '{ print $3 }')
-
-#GM workaround for wgrib2 bug 5/2/22
 epoc_time=""
 
 while [ "${epoc_time}" == "" ] || [ "${epoc_time}" == "-1" ]; do
@@ -457,8 +442,7 @@ until [ $end -gt $HOURS ]; do
     let end+=$TIMESTEP
 done
 
-datetime=`date -u`
-echo "Ending download at $datetime UTC" | tee -a ${LOGfile}
+echo "Ending download at $($MDATE) UTC" | tee -a ${LOGfile}
 
 echo "Purging previous run from ${OUTPUTdir}" | tee -a ${LOGfile} 2>&1
 ${BINdir}/purge_gfswind.sh ${OUTPUTdir} ${GFSHOURS} | tee -a ${LOGfile}

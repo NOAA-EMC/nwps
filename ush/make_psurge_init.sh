@@ -23,6 +23,8 @@
 #
 # -----------------------------------------------------------
 
+set -xa
+
 if [ "${HOMEnwps}" == "" ]
     then 
     echo "ERROR - Your HOMEnwps variable is not set"
@@ -45,8 +47,7 @@ myPWD=$(pwd)
 
 # Set our purging varaibles
 PSURGEPURGEdays="5"
-export DEGRIB=${EXECnwps}/degrib
-#export DEGRIB=/nwprod2/grib_util.v1.0.0/exec/degrib2
+export DEGRIB=${DEGRIB}
 PSURGE2NWPS=${EXECnwps}/exec/psurge2nwps
 
 
@@ -57,6 +58,26 @@ if [ "$6" != "" ]; then DOWNLOADRETRIES="$6"; fi
 WGETargs="-N -nv --tries=${DOWNLOADRETRIES} --no-remove-listing --append-output=${LOGfile}"
 WGET="/usr/bin/wget"
 
+check_bad_grib2_file() {
+    f="${1}"
+
+    if [ ! -e "${f}" ]; then
+        return 1
+    fi
+
+    if [ ! -s "${f}" ]; then
+        return 1
+    fi
+
+    return 0
+}
+
+warn_and_disable_psurge_grib2() {
+    msg="${1}"
+    echo "WARNING - ${msg}" | tee -a ${LOGfile}
+    touch ${RUNdir}/nopsurge
+}
+
 # The forecast cycle, default to 00
 CYCLE="00"	
 # Check for command line CYCLE
@@ -66,7 +87,7 @@ then
    CYCLE="$1"
 else
    # Adjust to the correct cycle
-   curhour=$(date -u +%H)
+   curhour=$(${NDATE} | cut -c9-10)
    if [ $curhour -lt 12 ]; then CYCLE="00"; fi
    if [ $curhour -ge 12 ] && [ $curhour -lt 18 ]; then CYCLE="06"; fi
    if [ $curhour -ge 18 ] && [ $curhour -lt 22 ]; then CYCLE="12"; fi
@@ -84,9 +105,9 @@ TIMESTEP="${PSURGETIMESTEP}"
 if [ "$3" != "" ]; then TIMESTEP="$3"; fi
 
 # Set the date stamp using the system Z time
-YYYY=`date +%Y`
-MM=`date +%m`
-DD=`date +%d`
+YYYY=${PDY:0:4}
+MM=${PDY:4:2}
+DD=${PDY:6:2}
 
 # Optional ARGS used to override the default settings
 YYYYMMDD="${YYYY}${MM}${DD}"
@@ -116,20 +137,36 @@ find ${INGESTdir} -type f -mtime +${PSURGEPURGEdays} | xargs rm -f
 # Production?
 workdir=$(echo `pwd`)
 PSurge_latest=${COMINpsurge}
-#cd ${PSurge_latest}
-#NewD=$(basename `ls -t * | head -1`)
-#NewestDir=$(echo "${NewD%?}")
-#cd ${NewestDir}
-#NewestPsurge=$(basename `ls -t ${PSurge_latest}/*e??_inc_dat.h102.conus_625m.grib2 | head -1`)
-#NewestPsurge=$(basename `ls -t ${PSurge_latest}/*e[1-5]?_inc_dat.h102.conus_625m.grib2 | head -1`)
 # psurge update v3.0 to find the first prioritized CONUS storm from the *.go file
 #NewestPsurge=$(awk '/CONUS/ {print $1}' `ls -t ${PSurge_latest}/psurge.$YYYYMMDD/*.go | head -1`)
 NewestPsurge=$(awk '/CONUS/ {print $1}' $(lfs find ${PSurge_latest}/psurge.${YYYYMMDD} -name *.go | sort |tail -1 )| head -1)
 
 if [ "${NewestPsurge}" == "" ]
-    then 
-    echo "ERROR - No Psurge fields to process"
-    export err=1; err_chk
+    then
+	#Fail back to PDYm1 
+	echo "WARNING: No psurge data in ${PSurge_latest}/psurge.${YYYYMMDD}, trying in ${PDYm1}"
+        NewestPsurge=$(awk '/CONUS/ {print $1}' $(lfs find ${PSurge_latest}/psurge.${PDYm1} -name *.go | sort |tail -1 )| head -1)
+	YYYYMMDD=${PDYm1}
+        if [ "${NewestPsurge}" == "" ]
+        then
+           echo "ERROR - No Psurge fields to process"
+           export err=1; err_chk "No Psurge fields to process at ${PSurge_latest}/psurge.${YYYYMMDD}/"
+	fi 
+fi
+
+# Determine what the latest cycle of psurge is by grabbing the latest ZZz from the file names:
+z_cycle=$((shopt -s nullglob; printf '%s\n' ${PSurge_latest}/psurge.${YYYYMMDD}/psurge.t${YYYYMMDD}*z.${NewestPsurge}_e[1-5]?_inc_dat.h102.conus_625m.grib2) | sed -n 's|.*/psurge\.t[0-9]\{8\}\([0-9]\{2\}\)z.*|\1|p' | sort -n | tail -n1)
+
+#Update CYCLE definition:
+# Check for command line CYCLE
+
+if [ "$1" != "" ]
+then
+   CYCLE="$1"
+else
+   export CYCLE=${z_cycle:-00}
+   echo ""
+   echo "Cycle being set based on psurge data, CYCLE=${CYCLE}"
 fi
 
 #psurge.t2004091418z.al822004_e10_inc_dat.conus_625m.grib2
@@ -139,7 +176,22 @@ for part in ${split[@]} ; do echo $part; done
 #cp ${PSurge_latest}/${split[0]}_e??_inc_dat.h102.conus_625m.grib2 ${RUNdir} 
 #cp ${PSurge_latest}/${split[0]}_e[1-5]?_inc_dat.h102.conus_625m.grib2 ${RUNdir} 
 # psurge update v3.0 
-cp ${PSurge_latest}/psurge.${YYYYMMDD}/*.${NewestPsurge}_e[1-5]?_inc_dat.h102.conus_625m.grib2 ${RUNdir}
+for srcfile in ${PSurge_latest}/psurge.${YYYYMMDD}/*${CYCLE}z.${NewestPsurge}_e[1-5]?_inc_dat.h102.conus_625m.grib2
+do
+   if [ -f "${srcfile}" ]; then
+      if ! check_bad_grib2_file "${srcfile}"; then
+         warn_and_disable_psurge_grib2 "PSURGE GRIB2 file ${srcfile} is missing or 0-byte. Run will continue without PSURGE water level variation."
+         cd ${workdir}
+         echo "Exiting make_psurge_init.sh" | tee -a ${LOGfile}
+         date
+         echo ""
+         exit 0
+      fi
+   fi
+done
+
+# only copy the latest cycle data 
+cp ${PSurge_latest}/psurge.${YYYYMMDD}/*${CYCLE}z.${NewestPsurge}_e[1-5]?_inc_dat.h102.conus_625m.grib2 ${RUNdir}
 cd $workdir
 #--------------------------------------------------------------
 
@@ -161,6 +213,14 @@ echo "Find GRIB2 files for data extraction, starting with 10% exceedance..."
 for file in *.grib2
 do
    if [ -f "$file" ];then
+      if ! check_bad_grib2_file "${RUNdir}/${file}"; then
+         warn_and_disable_psurge_grib2 "PSURGE GRIB2 file ${RUNdir}/${file} is missing or 0-byte. Run will continue without PSURGE water level variation."
+         cd ${myPWD}
+         echo "Exiting make_psurge_init.sh" | tee -a ${LOGfile}
+         date
+         echo ""
+         exit 0
+      fi
       echo "FILE FOUND: $file"
       pwd
       #ls -lt 
@@ -212,7 +272,7 @@ echo "${0}: info: before ${cmd} at `date`"
 t0=$SECONDS
 eval ${cmd}
 t1=$SECONDS
-echo "${0}: info: after ${cmd} at `date`"
+echo "${0}: info: after ${cmd} at $($MDATE)"
 echo "${0}: info: '${cmd}' took $(( ( t1 - t0 ) + 1 )) wallclock seconds."
 
 #Running 24 tasks, 12 per node (on a total of 2 nodes)

@@ -1,7 +1,7 @@
-<!--include virtual="/nwps/templates/nwps_format_top.shtml" -->
-<!--if expr="$HTTP_USER_AGENT != /Windows CE/ && $HTTP_USER_AGENT != /Android/ && $HTTP_USER_AGENT != /Mobile/" -->
-  <!--include virtual="/nwps/templates/mmab_standard_emc_top.shtml" -->
-<!--endif -->  
+<!--#include virtual="/nwps/templates/nwps_format_top.shtml" -->
+<!--#if expr="$HTTP_USER_AGENT != /Windows CE/ && $HTTP_USER_AGENT != /Android/ && $HTTP_USER_AGENT != /Mobile/" -->
+  <!--#include virtual="/nwps/templates/mmab_standard_emc_top.shtml" -->
+<!--#endif -->  
 <meta charset="utf-8">
 <meta name="viewport" content="initial-scale=1.0,maximum-scale=1.0,user-scalable=no,width=device-width">
 <link rel="stylesheet" href="https://js.arcgis.com/4.1/esri/css/main.css">
@@ -16,7 +16,7 @@
       width: 100%;
     }
 </style>
-<script type="text/javascript" src="/nwps/js/esri_viewer.js"></script>
+<script type="text/javascript" src="/nwps/para/js/esri_viewer.js"></script>
 <style>
     .esriPopup .sizer
     {
@@ -31,10 +31,8 @@ window.addEventListener('touchmove', function(event) {
 </script>
 
 <div align="center" style="padding: 4px; font-family: Arial, sans-serif; font-size: x-large; font-weight: bold;">
-   <span style="font-style: italic;">The website is temporarily down while updates are being made</span>
-
+	***EXPERIMENTAL***    <span style="font-style: italic;">The website is temporarily down while updates are being made</span>***EXPERIMENTAL*** 
 </div>
-
 
 
 <table align="center" width="95%" cellspacing="0" cellpadding="0" border="0" align="center">
@@ -65,8 +63,8 @@ window.addEventListener('touchmove', function(event) {
 </td>
 </tr>
 </table>
-<!--if expr="$HTTP_USER_AGENT != /Windows CE/ && $HTTP_USER_AGENT != /Android/ && $HTTP_USER_AGENT != /Mobile/" -->
-  <!--include virtual="/nwps/templates/mmab_standard_emc_bottom.shtml" -->
-<!--endif -->  
+<!--#if expr="$HTTP_USER_AGENT != /Windows CE/ && $HTTP_USER_AGENT != /Android/ && $HTTP_USER_AGENT != /Mobile/" -->
+  <!--#include virtual="/nwps/templates/mmab_standard_emc_bottom.shtml" -->
+<!--#endif -->  
 </body>
 </html>

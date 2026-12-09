@@ -1,4 +1,4 @@
-#PBS -N nwps_psurge_prep_%CYC%
+#PBS -N nwps_psurge_prep_%CYC%%VER:""%
 #PBS -j oe
 #PBS -S /bin/bash
 #PBS -q %QUEUE%
@@ -19,7 +19,8 @@ module load cray-mpich/${cray_mpich_ver}
 module load cray-pals/${cray_pals_ver}
 module load cfp/${cfp_ver}
 module load wgrib2/${wgrib2_ver}
-module load python/${python_ver}
+module load degrib/${degrib_ver}
+module load ve/nwps/${ve_ver}
 module list
 
 export FORT_BUFFERED=true
@@ -42,7 +43,7 @@ ${HOMEnwps}/jobs/JNWPS_OFS_PREP
 #ORGANIZATION:   NP11
 #DATE:           SEP 2014
 #FULL NAME:    /nwps_para/nwps/SR/jnwps_psurge_prep
-#PURPOSE:  To execute the job that creates NWPS RTOFS and ESTOFS output files
+#PURPOSE:  To execute the job that creates NWPS RTOFS and STOFS output files
 #JOB SCRIPT CALLED: /nwprod/nwps.${nwps_ver}/jobs/JNWPS_OFS_PREP ==>
 #                            /nwprod/nwps.${nwps_ver}/scripts/exnwps_ofs_prep.sh.ecf
 #################################################################################

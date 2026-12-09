@@ -1,4 +1,5 @@
 #!/bin/bash
+set -xa
 # ----------------------------------------------------------- 
 # UNIX Shell Script File
 # Original Author(s): Roberto.Padilla@noaa.gov
@@ -11,9 +12,9 @@
 #
 # Contributors:
 
-if [ "${NWPSdir}" == "" ]
+if [ "${HOMEnwps}" == "" ]
     then 
-    echo "ERROR - Your NWPSdir variable is not set"
+    echo "ERROR - Your HOMEnwps variable is not set"
     exit 1
 fi
 
@@ -22,10 +23,17 @@ fi
 #module load ../modulefiles/NWPS/v1.3.0
 #module list
 
-cd ${NWPSdir}/sorc/runupforecast.fd/
+# Original Stockdon et al. formulation for SR and ER
+cd ${HOMEnwps}/sorc/runupforecast.fd/
 make runupforecast | tee ./runup_build.log
 rm *.o
-mv -v runupforecast.exe ${NWPSdir}/exec/runupforecast.exe
+mv -v runupforecast.exe ${HOMEnwps}/exec/runupforecast.exe
+
+# Multi-formula version for WR
+cd ${HOMEnwps}/sorc/runupforecast.fd/wr/
+make runupforecast_wr | tee ./runup_build.log
+rm *.o
+mv -v runupforecast_wr.exe ${HOMEnwps}/exec/runupforecast_wr.exe
 
 echo "Build complete"
 exit 0

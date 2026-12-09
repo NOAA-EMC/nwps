@@ -1,4 +1,5 @@
 #!/bin/bash
+set -xa
 # ----------------------------------------------------------- 
 # UNIX Shell Script
 # Tested Operating System(s): RHEL 5
@@ -78,8 +79,10 @@ echo $$ > ${TMPdir}/${USERNAME}/nwps/7785_plot_partition_sh.pid
 
 # Read our SWAN configuration for this run
 export NESTS="NO"
-hasnest=$(cat ${RUNdir}/nests.flag)
-if [ "${hasnest}" == "TRUE" ]; then export NESTS="YES"; fi
+if [ -f "${RUNdir}/nests.flag" ]; then
+  hasnest=$(cat ${RUNdir}/nests.flag)
+  if [ "${hasnest}" == "TRUE" ]; then export NESTS="YES"; fi
+fi
 #SWANPARMS=`perl -I${USHnwps} -I${RUNdir} ${PYTHdir}/get_partition_parms.pl`
 SWANPARMS=`${PYTHdir}/get_partition_parms.pl`
 echo ${SWANPARMS}
@@ -150,7 +153,7 @@ do
       DD=$(echo ${file} | awk -F. '{ print $7 }' | cut -b3-4)
       HH=$(echo ${file} | awk -F. '{ print $8 }' | cut -b3-4)
       MIN="00"
-      YPREFIX=$(date +%Y | cut -b1-2)
+      YPREFIX=$($NDATE | cut -b1-2)
       CC=$(echo "${YPREFIX}")
       YYYY=$(echo "${YPREFIX}${YY}")
       time_str="${YYYY} ${MM} ${DD} ${HH} ${MIN} 00"
@@ -232,7 +235,7 @@ do
 
       #------------------------------------- RUN PYTHON SCRIPT --------------------------------------------------
       echo "Plotting partition images"
-      ./partition.py ${LOCATION} ${LONGITUDE} ${LATITUDE} ${windsource} ${REGION} # Added by E. Rodriguez on 5/18/2015
+      ./partition.py ${LOCATION} ${LONGITUDE} ${LATITUDE} ${windsource} ${REGION} >> partition_run.log 2>&1 # Added by E. Rodriguez on 5/18/2015
       #----------------------------------------------------------------------------------------------------------
 
 	# NOTE: We must clean up the PNG files before they are copied to ${GRAPHICSdir} 
@@ -259,9 +262,9 @@ do
   fi
 
 
-  # 1) Parse YYYY MM DD HH MM from the INPGRID WIND line (11th field)
+  # 1) Parse YYYY MM DD HH MM from the INPGRID WIND line
   init="$(awk '/^INPGRID[[:space:]]+WIND/{print $11; exit}' "$inputparm")"  # e.g., 20250911.1800
-  ts="${init//[^0-9]/}"                          # strip any dot/underscore -> 202509111800
+  ts="${init//[^0-9]/}"
   yyyy="${ts:0:4}"; mon="${ts:4:2}"; dd="${ts:6:2}"; hh="${ts:8:2}"; mm="${ts:10:2}"
 
   # Sanity check
@@ -274,10 +277,11 @@ do
   export PDY_INPUT="${yyyy}${mon}${dd}"
 
   # Prefer workflow cycle file; fallback to parsed hour
-  cycleout="$(awk 'NR==1{print $1}' "${RUNdir}/CYCLE" 2>/dev/null || true)"
-  [ -z "${cycleout}" ] && cycleout="${hh}"
-  cycleout="$(printf '%02d' "${cycleout#0}")"
-  export cycleout
+  cycle="$(awk 'NR==1{print $1}' "${RUNdir}/CYCLE" 2>/dev/null || true)"
+  [ -z "${cycle}" ] && cycle="${hh}"
+  cycle="$(printf '%02d' "${cycle#0}")"
+  export cycle
+
 
   # 3) Rebuild COMOUT for the correct day from the existing COMOUT path
   #     COMOUT shape: .../<REGION>.<PDY>/<WFO>   (e.g., .../er.20250911/box)
@@ -290,7 +294,8 @@ do
   export COMOUT_CORRECT="${COMOUT_ROOT}/${REGION_ONLY}.${PDY_INPUT}/${COMOUT_WFO}"
   
   
-  figsTarFile="plots_CG0_${YYYY}${MM}${DD}${HH}.tar.gz"
+  #figsTarFile="plots_cg0_${YYYY}${MM}${DD}${HH}.tar.gz"
+  figsTarFile="nwps.t${HH}z.plots_cg0.${SITEID}.tar.gz"
   tar cvfz ${figsTarFile} *.png
   cycleout=$(awk '{print $1;}' ${RUNdir}/CYCLE)
 # tarbal with plots send to CG0
@@ -300,6 +305,10 @@ do
   COMOUTCYC="${COMOUT_CORRECT}/${cycleout}/CG0"
   mkdir -p $COMOUTCYC
   cp ${figsTarFile} $COMOUTCYC/${figsTarFile}
+  if [ ${SENDDBN} = YES ]; then
+    ${DBNROOT}/bin/dbn_alert MODEL NWPS_PLOTS_TAR ${job} ${COMOUTCYC}/${figsTarFile}
+  fi 
+
 done
 
 echo "NWPS partition output plots can be viewed at: ${GRAPHICSdir}"

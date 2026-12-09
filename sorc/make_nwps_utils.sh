@@ -1,4 +1,5 @@
 #!/bin/bash
+set -xa
 # ----------------------------------------------------------- 
 # UNIX Shell Script File
 # Tested Operating System(s): RHEL 5,6
@@ -23,11 +24,11 @@
 
 # Setup our NWPS environment                                                    
 export pwd=`pwd`
-export NWPSdir=${pwd%/*}
+export HOMEnwps=${pwd%/*}
 
-if [ "${NWPSdir}" == "" ]
+if [ "${HOMEnwps}" == "" ]
     then 
-    echo "ERROR - Your NWPSdir variable is not set"
+    echo "ERROR - Your HOMEnwps variable is not set"
     exit 1
 fi
 

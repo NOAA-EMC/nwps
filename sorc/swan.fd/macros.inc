@@ -1,11 +1,11 @@
 ##############################################################################
 # IA32_Intel/x86-64_Intel:	Intel Pentium with Linux using Intel compiler 9.1.
 ##############################################################################
-F90_SER = ifort
-F90_OMP = ifort
+F90_SER = ftn
+F90_OMP = ftn
 F90_MPI = ftn
-FLAGS_OPT = -c
-FLAGS_MSC = -O1 
+FLAGS_OPT = -O2
+FLAGS_MSC = -g -traceback
 FLAGS90_MSC = $(FLAGS_MSC)
 FLAGS_SER =
 FLAGS_OMP = -openmp

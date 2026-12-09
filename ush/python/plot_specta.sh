@@ -1,4 +1,5 @@
 #!/bin/bash
+set -xa
 # ----------------------------------------------------------- 
 # UNIX Shell Script
 # Tested Operating System(s): RHEL 5
@@ -78,8 +79,10 @@ echo $$ > ${TMPdir}/${USERNAME}/nwps/7787_postprocess_plot_specta_sh.pid
 
 # Read our SWAN configuration for this run
 export NESTS="NO"
-hasnest=$(cat ${RUNdir}/nests.flag)
-if [ "${hasnest}" == "TRUE" ]; then export NESTS="YES"; fi
+if [ -f "${RUNdir}/nests.flag" ]; then
+  hasnest=$(cat ${RUNdir}/nests.flag)
+  if [ "${hasnest}" == "TRUE" ]; then export NESTS="YES"; fi
+fi
 #SWANPARMS=`perl -I${USHnwps} -I${RUNdir} ${PYTHdir}/get_specta_parms.pl`
 SWANPARMS=`${PYTHdir}/get_specta_parms.pl`
 echo ${SWANPARMS}
@@ -164,7 +167,7 @@ do
 	DD=$(echo ${file} | awk -F. '{ print $6 }' | cut -b3-4)
 	HH=$(echo ${file} | awk -F. '{ print $7 }' | cut -b3-4)
 	MIN="00"
-	YPREFIX=$(date +%Y | cut -b1-2)
+	YPREFIX=$($NDATE | cut -b1-2)
 	YYYY=$(echo "${YPREFIX}${YY}")
 	time_str="${YYYY} ${MO} ${DD} ${HH} ${MIN} 00"
 	epoch_time=$(echo ${time_str} | awk -F: '{ print mktime($1 $2 $3 $4 $5 $6) }')

@@ -5,7 +5,7 @@
 # Tested Run Level(s): 3, 5
 # Shell Used: BASH shell
 # Original Author(s): Roberto.Padilla@noaa.gov
-# Base on make_estofs from Douglas Gaer
+# Base on make_stofs from Douglas Gaer
 # File Creation Date: 12/15/2013
 # Date Last Modified: 
 #
@@ -21,7 +21,7 @@
 # Script used to make P-Surge init files all WFOs. 
 # This is done by identifying which WFO domains from the bulk list 
 #
-#    ${NWPSdir}/fix/configs_psurge/wfolist_psurge.dat
+#    ${HOMEnwps}/fix/configs_psurge/wfolist_psurge.dat
 #
 # have P-Surge data to extract (at the operational resolution), 
 # based on a quick scan low-resolution extraction of their contents. 
@@ -29,16 +29,17 @@
 # footprint).
 #
 # Data is first extracted to ascii at a low resolution using PSURGE2NWPS,
-# and atfer which the program ${NWPSdir}/exec/psurge_identify.exe 
+# and atfer which the program ${HOMEnwps}/exec/psurge_identify.exe 
 # analyses the content and outputs the selected domains in:
 #
 #    wfolist_psurge_final.dat
 #
 # -----------------------------------------------------------
+set -xa
+
 if [ "${USHnwps}" == "" ]
     then 
-    echo "ERROR - Your USHnwps variable is not set"
-    exit 1
+    err_exit "ERROR - Your USHnwps variable is not set"
 fi
 PSURGE2NWPS=${EXECnwps}/psurge2nwps
 echo "====== Running make_psurge_identify.sh ======================="
@@ -108,7 +109,7 @@ do
    done
 
    echo ""
-   echo "Running psurge_identify.exe to select domains for final extraction..."
+   echo "Running psurge2nwps_identify.exe to select domains for final extraction..."
    #Reading Npx, Npy from filename.
    pickOne=$(basename `ls -t psurge*$wfo*e10.dat | head -1`)
    #psurge_2004091800_wfo_Npx-10118_Npy-2521_135_f078_e10.dat
@@ -121,7 +122,12 @@ do
    Npy=${splity[0]}
    echo " WFO: $wfo,     Npx: $Npx   ,   Npy: $Npy"
 
-   ${EXECnwps}/psurge_identify.exe ${wfo} ${Npx} ${Npy}
+   ${EXECnwps}/psurge2nwps_identify.exe ${wfo} ${Npx} ${Npy}
+   export err=$?
+   if [[ ${err} -ne 0 ]]; then
+      pgm="$(basename "psurge2nwps_identify.exe")"
+      err_exit "psurge2nwps_identify.exe did not complete successfully"
+   fi
    rm  -f ${RUNdir}/*${wfo}*.dat
 
 done < ${FIXnwps}/configs_psurge/wfolist_psurge.dat

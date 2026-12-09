@@ -18,16 +18,16 @@
 # ----------------------------------------------------------- 
 set -xa
 export pwd=`pwd`
-export NWPSdir=${pwd%/*}
+export HOMEnwps=${pwd%/*}
 
-if [ "${NWPSdir}" == "" ]
+if [ "${HOMEnwps}" == "" ]
     then 
-    echo "ERROR - Your NWPSdir variable is not set"
+    echo "ERROR - Your HOMEnwps variable is not set"
     exit 1
 fi
 
 #Fetching external fix and binary files from rzdm
-cd ${NWPSdir}/sorc
+cd ${HOMEnwps}/sorc
 ./get_externals.sh
 
 export CONFIG_SITE=/tmp/dummy
@@ -35,10 +35,56 @@ export CONFIG_SITE=/tmp/dummy
 source ../versions/build.ver
 
 # moved from build.ver
-export optFlag="-O3"
+#export optFlag="-O3"
+#export COMP=ftn
+#export COMPC=cc
+#export C_COMP=cc
+
 export COMP=ftn
 export COMPC=cc
 export C_COMP=cc
+
+# -----------------------------------------------------------
+# Optional Fortran runtime checking
+# Usage:
+#   ./make_NWPS.sh        -> normal build
+#   ./make_NWPS.sh check  -> build with runtime checks
+# -----------------------------------------------------------
+CHECK_ALL=NO
+if [[ "${1:-}" == "check" ]]; then
+  CHECK_ALL=YES
+fi
+
+if [[ "${CHECK_ALL}" == "YES" ]]; then
+  echo "================================================"
+  echo "  NWPS build with optional Fortran runtime checking"
+  echo "================================================"
+
+  export NWPS_CHECK_ALL=YES
+  # General components
+  export optFlag="-O0 -g -check all -traceback -fpe0"
+  export FFLAGS="-O0 -g -check all -traceback -fpe0"
+  export FCFLAGS="-O0 -g -check all -traceback -fpe0"
+
+  # SWAN / PUNSWAN controls
+  export FLAGS_OPT="-O0 -check all -fpe0"
+  export FLAGS_MSC="-g -traceback"
+else
+  echo "================================================"
+  echo "  NWPS normal build"
+  echo "================================================"
+
+  export NWPS_CHECK_ALL=NO
+  # General components
+  export optFlag="-O3"
+  export FFLAGS="-g -traceback"
+  export FCFLAGS="-g -traceback"
+
+  # SWAN / PUNSWAN controls
+  export FLAGS_OPT="-O2"
+  export FLAGS_MSC="-g -traceback"
+fi
+
 
 #module purge
 module reset
@@ -47,35 +93,11 @@ module use ../modulefiles
 module load build_nwps.modules.lua
 module list
 
-mkdir -p ${NWPSdir}/exec
-
-#FOR NETCDF
-echo "================== FOR NETCDF : make_netcdf-4.2.sh =================="
-cd ${NWPSdir}/lib
-./make_netcdf-4.2.sh | tee ./netcdf-4.2_build.log
-
-export NETCDF=${NWPSdir}/lib/netcdf/${netcdf_ver}
-export NETCDF_ROOT=${NWPSdir}/lib/netcdf/${netcdf_ver}
-export HDF5_ROOT=${NWPSdir}/lib/hdf5/${hdf5_ver}
-export NETCDF_INC=${NWPSdir}/lib/netcdf/${netcdf_ver}/include
-export HDF5_INC=${NWPSdir}/lib/hdf5/${hdf5_ver}/include
-export NETCDF_INCLUDES=${NWPSdir}/lib/netcdf/${netcdf_ver}/include
-export NETCDF_LIBRARIES=${NWPSdir}/lib/netcdf/${netcdf_ver}/lib
-export HDF5_LIBRARIES=${NWPSdir}/lib/hdf5/${hdf5_ver}/lib
-
-#FOR DEGRIB
-echo "================== FOR DEGRIB : make_degrib-2.15.sh =================="
-cd ${NWPSdir}/sorc
-./make_degrib-2.15.sh
-rc=$?
-if [[ $rc -ne 0 ]] ; then
-    echo "Fatal error in building degrib-2.15."
-    echo "The log file is in sorc/degrib-2.15.cd/degrib_build.log"
-fi
+mkdir -p ${HOMEnwps}/exec
 
 #FOR SWAN (REGULAR GRID)
 echo "================== FOR SWAN (REGULAR GRID) : make_swan.sh  =================="
-cd ${NWPSdir}/sorc
+cd ${HOMEnwps}/sorc
 ./make_swan.sh
 rc=$?
 if [[ $rc -ne 0 ]] ; then
@@ -86,7 +108,7 @@ fi
 #FOR WAVE TRACKING
 #The executable is ww3_sysprep.exe
 echo "================== FOR WAVE TRACKING : make_sysprep.sh =================="
-cd ${NWPSdir}/sorc
+cd ${HOMEnwps}/sorc
 ./make_ww3_sysprep.sh
 rc=$?
 if [[ $rc -ne 0 ]] ; then
@@ -96,7 +118,7 @@ fi
 
 #FOR SWAN (UNSTRUCTURED MESH, incl. parallel libraries in estofs_padcirc.fd/work/odir4/)
 echo "================== FOR SWAN (UNSTRUCTURED MESH,..) : make_padcirc.sh make_swan4110.sh =================="
-cd ${NWPSdir}/sorc
+cd ${HOMEnwps}/sorc
 ./make_padcirc.sh
 rc=$?
 if [[ $rc -ne 0 ]] ; then

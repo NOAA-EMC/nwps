@@ -38,7 +38,7 @@
     ) {
 
       var map = new Map({
-        basemap: "hybrid"
+        basemap: "satellite"
       });
 
       var view = new MapView({
@@ -47,12 +47,16 @@
         map: map,
         zoom: 3
       });
-     view.constraints = {
+
+      view.constraints = {
         rotationEnabled: false  // Disables map rotation
       };
 
       // Set parameters for WFO domains
       var siteArray = [
+        //"NH1|11.00|-141.00|31.00|-70.00|TAFB Local Run, Pacific|1|||||||||NH1|1|3",
+        //"NH2|3.00|-100.00|33.00|-10.00|TAFB Local Run, Atlantic|1|||||||||NH2|1|3",
+
         "BRO|25.26|-98.00|28.26|-95.41|Brownsville, Texas|1||CRP|||||||SRH|1|3",
         "CRP|26.00|-98.50|29.50|-95.00|Corpus Christi, Texas|1||HGX||||BRO|||SRH|1|3",
         "HGX|27.00|-97.40|30.50|-93.37|Houston/Galveston, Texas|1|||LCH|||CRP|||SRH|1|3",
@@ -88,6 +92,7 @@
 
         "HFO|18.07|-161.50|23.09|-153.90|Hawaii|1|||||||||NWP|0|2",
         "GUM|12.34|143.67|16.81|148.29|Guam|1|||||||||NWP|0|2",
+        //"GUA|12.34|143.67|20.00|148.29|Guam|1|||||||||NWP|0|2",
 
         "AER|55.00|-158.00|61.60|-142.85|Anchorage, Alaska|1|||||||||ARH|1|3",
         "ALU|53.15|-177.00|62.00|-152.40|Anchorage-Aleutian Islands, Alaska|1|||||||||ARH|1|3",
@@ -122,7 +127,7 @@
         "CAR|44.27|-68.17|44.42|-67.96|Winter Harbor|2|||||||||CAR|1|4",
         "CAR|44.16|-68.42|44.30|-68.22|Bass Harbor|3|||||||||CAR|1|4",
 
-        "HGX|29.00|-95.18|29.80|-94.46|Galveston Bay|2|||||||||HGX|1|4",
+        "HGX|29.00|-95.18|29.80|-94.46|Galveston Bay|2|||||||||MOB|1|4",
 
         "MOB|30.15|-88.45|30.85|-87.65|Mobile Bay|2|||||||||MOB|1|4",
         "MOB|30.08|-87.68|30.55|-87.20|Perdido Bay|3|||||||||MOB|1|4",
@@ -159,9 +164,10 @@
         "SJU|17.55|-67.40|18.8|-64.40|San Juan, Puerto Rico|2|||||||||SJU|1|4",
         "SJU|18.325|-67.3|18.525|-67.1|Rincon/Aguadilla|3|||||||||SJU|1|4",
 
-        "SEW|49.27|-122.11|49.42|-121.91|Seattle, wind sea only|2|||||||||SEW|1|4",
+        "SEW|46.84|-124.26|47.01|-124.10|Grays Harbor Bar, Washington|2|||||||||SEW|1|4",
+        "SEW|49.27|-122.11|49.42|-121.91|Seattle, wind sea only|3|||||||||SEW|1|4",
 
-        "PQR|46.84|-124.26|47.01|-124.10|Grays Harbor Bar, Washington|2|||||||||PQR|1|4",
+        "PQR|46.59|-124.235|46.79|-123.985|Willapa Bay, Washington|2|||||||||PQR|1|4",
         "PQR|46.13|-124.20|46.38|-123.95|Columbia River Bar, Oregon|3|||||||||PQR|1|4",
         "PQR|45.37|-124.20|45.77|-123.90|Tillamook Bar, Oregon|4|||||||||PQR|1|4",
         "PQR|47.00|-123.50|47.15|-123.30|Portland, wind sea only|5|||||||||PQR|1|4",
@@ -171,7 +177,8 @@
         "MFR|42.00|-124.43|42.10|-124.20|Brookings|4|||||||||MFR|1|4",
         "MFR|44.30|-123.85|44.45|-123.65|Medford, wind sea only|5|||||||||MFR|1|4",
 
-        "EKA|42.05|-123.55|42.20|-123.35|Eureka, wind sea only|2|||||||||EKA|1|4",
+        "EKA|40.74|-124.26|40.78|-124.21|Humboldt Bay Spit|2|||||||||EKA|1|4",
+        "EKA|42.05|-123.55|42.20|-123.35|Eureka, wind sea only|3|||||||||EKA|1|4",
 
         "MTR|37.33|-123.18|38.34|-122.39|San Franscisco Bay, California|2|||||||||MTR|1|4",
         "MTR|36.22|-122.23|37.02|-121.72|Monterey Bay, California|3|||||||||MTR|1|4",
@@ -191,6 +198,9 @@
         "GUM|14.72|145.32|15.38|145.80|Saipan and Tinian|2|||||||||GUM|1|4",
         "GUM|13.12|144.52|13.78|145.08|Guam|3|||||||||GUM|1|4",
         "GUM|14.02|145.024|14.28|145.38|Rota|4|||||||||GUM|1|4",
+        //"GUA|14.72|145.32|15.38|145.80|Saipan and Tinian|2|||||||||GUA|1|4",
+        //"GUA|13.12|144.52|13.78|145.08|Guam|3|||||||||GUA|1|4",
+        //"GUA|14.02|145.024|14.28|145.38|Rota|4|||||||||GUA|1|4",
 
         "AER|58.80|-154.40|61.60|-148.90|Cook Inlet|2|||||||||AER|1|4",
         "AER|59.30|-148.83|61.35|-145.43|Prince William Sound|3|||||||||AER|1|4",
@@ -276,7 +286,7 @@
         "44058|37.551|-76.257|Buoy 44058|AKQ",
 
         "44043|39.152|-76.391|Buoy 44043|LWX",
-        "TPLM2|38.899|-76.436|Buoy TPLM2|LWX",
+        "tplm2|38.899|-76.436|Buoy tplm2|LWX",
         "44062|38.556|-76.415|Buoy 44062|LWX",
         "44042|38.033|-76.336|Buoy 44042|LWX",
 
@@ -363,7 +373,7 @@
         "46225|32.930|-117.392|Buoy 46225|SGX",
         "46242|33.220|-117.439|Buoy 46242|SGX",
         "46254|32.868|-117.267|Buoy 46254|SGX",
-        "LJPC1|32.867|-117.257|Buoy LJPC1|SGX",
+        "ljpc1|32.867|-117.257|Buoy ljpc1|SGX",
 
         "51208|22.300|-159.570|Buoy 51208|HFO",
         "51207|21.477|-157.752|Buoy 51207|HFO",
@@ -374,12 +384,14 @@
         "51202|21.414|-157.679|Buoy 51202|HFO",
         "51201|21.669|-158.120|Buoy 51201|HFO",
         "51003|19.289|-160.569|Buoy 51003|HFO",
-        "Kona|19.650|-156.180|Buoy Kona|HFO",
-        "Isaac|19.410|-154.730|Buoy Isaac|HFO",
+        "51211|21.297|-157.959|Buoy 51211|HFO",
+        "kona|19.650|-156.180|Buoy kona|HFO",
+        "isaac|19.410|-154.730|Buoy isaac|HFO",
 
         "52200|13.354|144.788|Buoy 52200|GUM",
         "52211|15.267|145.662|Buoy 52211|GUM",
-        "APRP7|13.444|144.657|Buoy APRP7|GUM",
+        "aprp7|13.444|144.657|Buoy aprp7|GUM",
+        "52202|13.682|144.811|Buoy 52202|GUM",
 
         "46001|56.304|-147.920|Buoy 46001|AER",
         "46080|57.939|-149.960|Buoy 46080|AER",
@@ -394,15 +406,17 @@
         //"46066|52.785|-155.047|Buoy 46066|ALU",
         "46075|53.911|-160.806|Buoy 46075|ALU",
         "46073|55.031|-172.001|Buoy 46073|ALU",
-        //"VCVA2|57.125|-170.285|Buoy VCVA2|ALU",
+        //"vcva2|57.125|-170.285|Buoy vcva2|ALU",
 
         "46085|55.868|-142.494|Buoy 46085|AJK",
         "46083|58.300|-137.997|Buoy 46083|AJK",
-        "FFIA2|57.272|-133.630|Buoy FFIA2|AJK",
+        "ffia2|57.272|-133.630|Buoy ffia2|AJK",
 
         "48114|65.011|-169.454|Buoy 48114|AFG",
         "48012|70.025|-166.071|Buoy 48012|AFG",
-        "48212|70.874|-150.279|Buoy 48212|AFG"
+        "48212|70.874|-150.279|Buoy 48212|AFG",
+
+        "gstrm|25.000|-80.000|Buoy gstrm|KEY"
       ];
 
       // Set domains for rip current output (to include *.rip files)
@@ -427,12 +441,28 @@
         "TAE",
         "MOB",
         "HGX",
-        "GUM"
+        "GUM",
+        "BRO",
+        "CRP",
+        "LCH",
+        "LIX",
+        "LOX",
+        "MTR",
+        "EKA",
+        "MFR",
+        "PQR",
+        "SEW"
       ];
 
-      // Set domains for additional wave tracking output (to include *.inc files)
+      // Set domains for additional wave transect output (to include *.inc files)
       var incDomains = [
         "MFL",
+        "KEY",
+        "AKQ",
+        "LOX",
+        "AER",
+        "AJK",
+        "AFG",
         "EKA",
         "HFO"
       ];
@@ -480,7 +510,7 @@
                       [Number(splitSiteArray[4]), Number(splitSiteArray[1])]
                  ]
               });
-              var contentVar = '<p><a href=//polar.ncep.noaa.gov/nwps/nwpsloop.php?site='+splitSiteArray[0]+
+              var contentVar = '<p><a href=https://polar.ncep.noaa.gov/nwps/para/nwpsloop.php?site='+splitSiteArray[0]+
                                '&cg=1 target=_blank>Model Field Animations</p>';
               this['polyGrap'+site] = new Graphic({
                   geometry: this['poly'+site],
@@ -508,7 +538,7 @@
                       [Number(splitSiteArray[4]), Number(splitSiteArray[1])]
                  ]
               });
-              var contentVar = '<p><a href=//polar.ncep.noaa.gov/nwps/nwpsloop.php?site='+splitSiteArray[0]+
+              var contentVar = '<p><a href=https://polar.ncep.noaa.gov/nwps/para/nwpsloop.php?site='+splitSiteArray[0]+
                                '&cg='+splitSiteArray[6]+' target=_blank>Model Field Animations</p>';
               this['polyGrap'+site] = new Graphic({
                   geometry: this['poly'+site],
@@ -528,7 +558,7 @@
       for(var i=0; i<ripDomains.length; i++) {
          var sid = ripDomains[i];
          var siteNumber = "1";
-         var fileExist = urlExists("/nwps/images/rtimages/validation/"+sid+siteNumber+".rip");
+         var fileExist = urlExists("/nwps/para/images/rtimages/validation/"+sid+siteNumber+".rip");
          if (fileExist != false) {
               this[sid+siteNumber+"PointSites"] = new Array();
               var sitePoints = new Array();
@@ -552,7 +582,7 @@
                         }
                       });
                       var contentVar = '<p>'+splitSitePoints[1]+' '+splitSitePoints[2]+
-                                       '</p><p><a href="/nwps/images/rtimages/validation/nwps_'+splitSitePoints[0]+
+                                       '</p><p><a href="/nwps/para/images/rtimages/validation/nwps_'+splitSitePoints[0]+
                                        '.png" target="_blank">Rip Current Time Series</a></p>';
                       this['pointGraphic'+site] = new Graphic({
                           geometry: this['point'+site],
@@ -578,11 +608,11 @@
                   longitude: splitObPoint[2],
                   latitude: splitObPoint[1]
               });
-              var contentVar = '<p>'+splitObPoint[1]+' '+splitObPoint[2]+'</p><p><a href="/nwps/images/rtimages/validation/nwps_'
+              var contentVar = '<p>'+splitObPoint[1]+' '+splitObPoint[2]+'</p><p><a href="/nwps/para/images/rtimages/validation/nwps_'
                      +splitObPoint[4].toLowerCase()+'_'+splitObPoint[0]+'_ts.png" target="_blank">Forecast</a>'+
-                     '&nbsp;&nbsp;&nbsp;&bull;&nbsp;&nbsp;&nbsp;'+'<a href="/nwps/images/rtimages/validation/nwps_'+
+                     '&nbsp;&nbsp;&nbsp;&bull;&nbsp;&nbsp;&nbsp;'+'<a href="/nwps/para/images/rtimages/validation/nwps_'+
                      splitObPoint[4].toLowerCase()+'_'+splitObPoint[0]+
-                     '_scatter.png" target="_blank">30-day Validation</a></p><p><a href=//polar.ncep.noaa.gov/nwps/images/rtimages/'+
+                     '_scatter.png" target="_blank">30-day Validation</a></p><p><a href=https://polar.ncep.noaa.gov/nwps/para/images/rtimages/'+
                      splitObPoint[4].toLowerCase()+'/nwps/CG0/Hansonplot_'+splitObPoint[0]+'.png target=_blank>Gerling-Hanson Plot</p>';
               this['pointGraphic'+site] = new Graphic({
                   geometry: this['point'+site],
@@ -602,7 +632,7 @@
       for(var i=0; i<incDomains.length; i++) {
          var sid = incDomains[i];
          var siteNumber = "1";
-         var fileExist = urlExists("/nwps/"+sid+siteNumber+".inc");
+         var fileExist = urlExists("/nwps/para/"+sid+siteNumber+".inc");
          if (fileExist != false) {
               this[sid+siteNumber+"PointSites"] = new Array();
               var sitePoints = new Array();
@@ -616,7 +646,7 @@
                           longitude: splitSitePoints[2],
                           latitude: splitSitePoints[1]
                       });
-                      var contentVar = '<p><a href=//polar.ncep.noaa.gov/nwps/images/rtimages/'+sid.toLowerCase()+
+                      var contentVar = '<p><a href=https://polar.ncep.noaa.gov/nwps/para/images/rtimages/'+sid.toLowerCase()+
                      '/nwps/CG0/Hansonplot_'+splitSitePoints[0]+'.png target=_blank>Gerling-Hanson Plot</p>';
                       this['pointGraphic'+site] = new Graphic({
                           geometry: this['point'+site],

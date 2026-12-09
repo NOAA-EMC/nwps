@@ -1,3 +1,6 @@
+#!/bin/sh
+set -xa
+
 # NCEP Config file for global RTOFS and ESTOF init files
 
 # RTOFS Domain for ocean currents
@@ -7,14 +10,22 @@ export RTOFSDOMAIN="233.23 37.90 0.0  134  178 0.029326 0.027027"
 export RTOFSNX="135"
 export RTOFSNY="179"
 
-# ESTOFS Domain for water level
-export ESTOFS_BASIN="stofs_2d_glo"
-export ESTOFS_REGION="conus.west"
+# STOFS Domain for water level
+export STOFS_BASIN="stofs_2d_glo"
+export STOFS_REGION="conus.west"
 # ESFOTSDOMAIN="LON LAT 0. NX NY EW-RESOLUTION NS-RESOLUTION"
-export ESTOFSDOMAIN="233.23 37.90 0.0  134  178 0.029326 0.027027"
-export ESTOFSNX="135"
-export ESTOFSNY="179"
-export ESTOFSUSEICEMASK="FALSE"
+export STOFSDOMAIN="233.23 37.90 0.0  134  178 0.029326 0.027027"
+export STOFSNX="135"
+export STOFSNY="179"
+export STOFSUSEICEMASK="FALSE"
+
+# STOFS Domain for currents
+export STOFSCUR_BASIN="stofs_2d_glo"
+export STOFSCUR_REGION="conus.west"
+# ESFOTSDOMAIN="LON LAT 0. NX NY EW-RESOLUTION NS-RESOLUTION"
+export STOFSCURDOMAIN="235.70 40.70 0.0 999 999 0.00015015 0.00015015" 
+export STOFSCURNX="999"
+export STOFSCURNY="999"
 
 # GFS wind domain settings
 # GFSWINDDOMAIN="LON LAT 0. NX NY EW-RESOLUTION NS-RESOLUTION"

@@ -27,6 +27,8 @@
 # NOTE: 03/22/2016 GRADS migrated Python plotting.
 #
 # -----------------------------------------------------------
+set -xa
+
 export TZ="UTC"
 
 # Check to see if our NWPS env is set
@@ -36,8 +38,7 @@ then
     then
 	source ${USHnwps}/nwps_config.sh
     else
-	echo "ERROR - Cannot find ${USHnwps}/nwps_config.sh"
-	exit 1
+	err_exit "ERROR - Cannot find ${USHnwps}/nwps_config.sh"
     fi
 fi
 
@@ -47,28 +48,25 @@ if [ "${INPUTGRIB2file}" == "" ]
 then
     if [ ! -e ${OUTPUTdir}/grib2/CG1 ]; then mkdir -pv ${OUTPUTdir}/grib2/CG1; fi
     cd ${OUTPUTdir}/grib2/CG1
-    INPUTGRIB2file=$(ls -1rat --color=none ???_nwps_CG1_????????_????.grib2 | tail -1)
+    INPUTGRIB2file=$(ls -1rat --color=none nwps.t??z.CG1.???.grib2 | tail -1)
     if [ "${INPUTGRIB2file}" == "" ]; then
-	echo "ERROR - No CG1 GRIB2 file from last run"
-	exit 1
+	err_exit "ERROR - No CG1 GRIB2 file from last run"
     fi
     INPUTGRIB2file=$(echo "${OUTPUTdir}/grib2/CG1/${INPUTGRIB2file}")
 fi
 
 if [ ! -e ${INPUTGRIB2file} ]; then
-    echo "ERROR - ${INPUTGRIB2file} file does not exist"
-    exit 1
+    err_exit "ERROR - ${INPUTGRIB2file} file does not exist"
 fi
 
 CFGFILE=${FIXnwps}/shiproutes/${siteid}_shiproutes.cfg
 if [ ! -e ${CFGFILE} ]
 then
-    echo "ERROR - Missing ${FIXnwps}/shiproutes/${siteid}_shiproutes.cfg"
-    exit 1
+    err_exit "ERROR - Missing ${FIXnwps}/shiproutes/${siteid}_shiproutes.cfg"
 fi
 
-FIXPOINTS="${EXECnwps}/fix_ascii_point_data"
-WRITEDAT="${EXECnwps}/writedat"
+FIXPOINTS="${EXECnwps}/nwps_utils_fix_ascii_point_data"
+WRITEDAT="${EXECnwps}/nwps_utils_writedat"
 if [ -z "${PYTHON}" ]; then export PYTHON=python; fi
 
 PROCdir="${VARdir}/shiproutes"
@@ -94,13 +92,13 @@ echo "Checking for lock files"
 
 cat /dev/null > ${PROCdir}/start_secs.txt
 cat /dev/null > ${PROCdir}/end_secs.txt
-date +%s > ${PROCdir}/start_secs.txt
+perl -e 'print time' > "${PROCdir}/end_secs.txt"
 
 DEBUGLOGfile="${LOGdir}/plot_shiproutes_debug.log"
 cat /dev/null > ${DEBUGLOGfile}
 cat /dev/null > ${LOGFILE}
 echo "Starting ship route plots for ${SITEID}" | tee -a ${LOGFILE}
-date -u  | tee -a ${LOGFILE}
+echo "$($MDATE)" | tee -a "${LOGFILE}"
 
 TEMPLATEDIR="${USHnwps}/shiproutes/etc/default"
 
@@ -148,8 +146,7 @@ num_hours=$(${WGRIB2} ${GRIB2file} -match WIND | wc -l)
 num_forcast_hours=$(echo "(${num_hours} - 1) * ${timestep}" | bc)
 if [ $num_forcast_hours -ne $lhour ]
 then
-    echo "ERROR - Bad grib2 time series for $lhour forcast hours with a timestep of $timestep" | tee -a ${LOGFILE}
-    exit 1
+    err_exit "ERROR - Bad grib2 time series for $lhour forcast hours with a timestep of $timestep"
 fi
 
 #Override time step to 3-hourly
@@ -200,31 +197,31 @@ do
 	echo "Checking ship route configuration" | tee -a ${LOGFILE}
 	if [ "${loc1}" == "" ]; then
 	    echo "ERROR - loc1 is not set, check ${CFGFILE} config file" | tee -a ${LOGFILE}
-	    continue
+	    err_exit "loc1 is not set, check ${CFGFILE} config file"
 	fi
 	if [ "${loc2}" == "" ]; then
-	    echo "ERROR - loc2 is not set, check ${CFGFILE} config file" | tee -a ${LOGFILE}
-	    continue
+        echo "ERROR - loc2 is not set, check ${CFGFILE} config file" | tee -a ${LOGFILE}
+	    err_exit "loc2 is not set, check ${CFGFILE} config file"
 	fi
 	if [ "${stlat}" == "" ]; then
-	    echo "ERROR - stlat is not set, check ${CFGFILE} config file" | tee -a ${LOGFILE}
-	    continue
+        echo "ERROR - stlat is not set, check ${CFGFILE} config file" | tee -a ${LOGFILE}
+	    err_exit "stlat is not set, check ${CFGFILE} config file"
 	fi
 	if [ "${stlon}" == "" ]; then
-	    echo "ERROR - stlon is not set, check ${CFGFILE} config file" | tee -a ${LOGFILE}
-	    continue
+        echo "ERROR - stlon is not set, check ${CFGFILE} config file" | tee -a ${LOGFILE}
+	    err_exit "stlon is not set, check ${CFGFILE} config file"
 	fi
 	if [ "${endlat}" == "" ]; then
-	    echo "ERROR - endlat is not set, check ${CFGFILE} config file" | tee -a ${LOGFILE}
-	    continue
+        echo "ERROR - endlat is not set, check ${CFGFILE} config file" | tee -a ${LOGFILE}
+	    err_exit "endlat is not set, check ${CFGFILE} config file"
 	fi
 	if [ "${endlon}" == "" ]; then
-	    echo "ERROR - endlon is not set, check ${CFGFILE} config file" | tee -a ${LOGFILE}
-	    continue
+        echo "ERROR - endlon is not set, check ${CFGFILE} config file" | tee -a ${LOGFILE}
+	    err_exit "endlon is not set, check ${CFGFILE} config file"
 	fi
 	if [ "${res}" == "" ]; then
-	    echo "ERROR - res	 is not set, check ${CFGFILE} config file" | tee -a ${LOGFILE}
-	    continue
+        echo "ERROR - res	 is not set, check ${CFGFILE} config file" | tee -a ${LOGFILE}
+	    err_exit "res is not set, check ${CFGFILE} config file"
 	fi
 	if [ "${current_box_lats}" == "" ]; then
 	    current_box_lats="${stlat} ${endlat}"
@@ -239,13 +236,13 @@ do
 	    echo "WARNING - current_box_xaxis is not set, defaulting to ${stlon} ${endlon}" | tee -a ${LOGFILE}
 	fi
 	if [ "${swan_table_name}" == "" ]; then
-	    echo "ERROR - swan_table_name is not set, check ${CFGFILE} config file" | tee -a ${LOGFILE}
-	    continue
+        echo "ERROR - swan_table_name is not set, check ${CFGFILE} config file" | tee -a ${LOGFILE}
+	    err_exit "swan_table_name is not set, check ${CFGFILE} config file"
 	fi
 	CG1line=$(grep -E '^TABLE' ${RUNdir}/inputCG1 | grep ${swan_table_name})
 	if [ "${CG1line}" == "" ]; then
-	    echo "ERROR - ${swan_table_name} not found in inputCG1 file" | tee -a ${LOGFILE}
-	    continue
+        echo "ERROR - ${swan_table_name} not found in inputCG1 file" | tee -a ${LOGFILE}
+	    err_exit "${swan_table_name} not found in inputCG1 file"
 	fi
 	STARTtime=$(echo ${CG1line} | awk '{ print $13 }')
 	YY=$(echo ${STARTtime} | cut -b3-4)
@@ -254,12 +251,12 @@ do
 	HH=$(echo ${STARTtime} | cut -b10-11)
 	SWANoutputfile="${RUNdir}/${swan_table_name}.YY${YY}.MO${MO}.DD${DD}.HH${HH}"
 	if [ ! -f ${SWANoutputfile} ]; then
-	    echo "ERROR - ${SWANoutputfile} file does not exist" | tee -a ${LOGFILE}
-	    continue
+        echo "ERROR - ${SWANoutputfile} file does not exist" | tee -a ${LOGFILE}
+	    err_exit "${SWANoutputfile} file does not exist"
 	fi
 
 	cp -fpv ${SWANoutputfile} ${PROCdirparll}/${swan_table_name} | tee -a ${LOGFILE}
-	rm -f ${SWANoutputfile}
+	#rm -f ${SWANoutputfile}
 
 	echo "Departing point: ${stlat} ${stlon}" | tee -a ${LOGFILE}
 	echo "Final Destination: ${endlat} ${endlon}" | tee -a ${LOGFILE}
@@ -272,8 +269,8 @@ do
 	ptnum=$(echo "scale=0;(${dist}/${res})" | bc)
 	echo "Total Grid Points: $ptnum"
 	if [ $ptnum -le 0 ]; then
-	    echo "ERROR - Bad number of points $ptnum" | tee -a ${LOGFILE}
-	    continue
+        echo "ERROR - Bad number of points $ptnum" | tee -a ${LOGFILE}
+	    err_exit "Bad number of points $ptnum"
 	fi
 	
 	latincr=$(echo "scale=10;(${endlat} - ${stlat})/$ptnum" | bc)
@@ -314,13 +311,12 @@ do
 	
 	echo "Writing Fortran BIN of horizontal points for HTSGW DIRPW WIND PERPW out to ${num_forcast_hours} forecast hours" | tee -a ${LOGFILE}
         echo "Filter table file to 3-hourly..."
-	# Accounting for init hours that differ from the 3-hourly cadence (00z, 03z, 06z, 09z, ...)
+        # Accounting for init hours that differ from the 3-hourly cadence (00z, 03z, 06z, 09z, ...)
 	cycle=$(awk '{print $1;}' ${RUNdir}/CYCLE)
 	hourshift=`expr $cycle % 3`
 	starthour=$(( `expr $hourshift % 3` - 3 ))
 	endhour=$(( 21 + `expr $hourshift % 3` ))
 
-	#for h in {0..21..3}; do
 	for (( h=$starthour; h<=$endhour; h+=3 )); do
            hp1=$(printf "%02d" $((h+1)) )
            hp2=$(printf "%02d" $((h+2)) )
@@ -329,7 +325,7 @@ do
            echo "Deleting rows for forecast hour .${hp2}0000"
            sed -i "/.${hp2}0000/d" ${PROCdirparll}/${swan_table_name}
         done
-	${EXECnwps}/shiproute_to_bin -v ${PROCdirparll}/${swan_table_name} ${PROCdirparll}/shiproute.bin | tee -a ${LOGFILE}
+	${EXECnwps}/nwps_utils_shiproute_to_bin -v ${PROCdirparll}/${swan_table_name} ${PROCdirparll}/shiproute.bin | tee -a ${LOGFILE}
 	
 	echo "Generating templates for plotting" | tee -a ${LOGFILE}
 	time_stamp="${yyyy}${mon}${dd}_${hh}${mm}"
@@ -404,10 +400,10 @@ do
 	#cat ${TEMPLATEDIR}/NWS_Logo.png > ${PROCdirparll}/NWS_Logo.png
 	cp ${TEMPLATEDIR}/NOAA-Transparent-Logo.png ${PROCdirparll}/NOAA-Transparent-Logo.png
 	cp ${TEMPLATEDIR}/NWS_Logo.png ${PROCdirparll}/NWS_Logo.png
-	#cat ${NWPSdir}/ush/python/shiproute_cur.py > ${PROCdirparll}/shiproute_cur.py
-	#cat ${NWPSdir}/ush/python/shiproute.py > ${PROCdirparll}/shiproute.py
-	cp -p ${NWPSdir}/ush/python/shiproute_cur.py ${PROCdirparll}/shiproute_cur.py
-	cp -p ${NWPSdir}/ush/python/shiproute.py ${PROCdirparll}/shiproute.py
+	#cat ${HOMEnwps}/ush/python/shiproute_cur.py > ${PROCdirparll}/shiproute_cur.py
+	#cat ${HOMEnwps}/ush/python/shiproute.py > ${PROCdirparll}/shiproute.py
+	cp -p ${HOMEnwps}/ush/python/shiproute_cur.py ${PROCdirparll}/shiproute_cur.py
+	cp -p ${HOMEnwps}/ush/python/shiproute.py ${PROCdirparll}/shiproute.py
 	cd ${PROCdir}
 	#${PYTHON} ${PROCdirparll}/shiproute_cur.py ${PROCdirparll}/pyplot_shiproutes.cfg | tee -a ${DEBUGLOGfile}
 	#${PYTHON} ${PROCdirparll}/shiproute.py ${PROCdirparll}/pyplot_shiproutes.cfg | tee -a ${DEBUGLOGfile}
@@ -425,87 +421,6 @@ done < ${CFGFILE}
 
 #echo "Executing ${PROCdir}/python_shiproute_elements.sh for ${rtnum} transects"
 #aprun -n${rtnum} -N${rtnum} -j1 -d1 cfp ${PROCdir}/python_shiproute_elements.sh
-
-exit 0
-
-echo "INFO - Cleaning previous ship route plots from ${GRAPHICOUTPUTdir}" >> ${DEBUGLOGfile} 2>&1
-while read line
-do
-    DATLINE=$(echo $line | grep -v "^#")
-    if [ "${DATLINE}" != "" ] 
-    then
-	loc1=$(echo "${DATLINE}" | awk -F, '{ print $1 }')
-	loc2=$(echo "${DATLINE}" | awk -F, '{ print $4 }')
-	locFName1=$(echo "${loc1}" | sed s/' '/'_'/g)
-	locFName2=$(echo "${loc2}" | sed s/' '/'_'/g)
-	find ${GRAPHICOUTPUTdir} -name "*locFName1_locFName2*.png" -print | xargs rm -vf  >> ${DEBUGLOGfile} 2>&1
-    fi
-done < ${CFGFILE}
-
-echo "Publishing results" | tee -a ${LOGFILE}
-cp -pfv ${PROCdir}/route*/swan*hr*.png  ${GRAPHICOUTPUTdir}/. >> ${DEBUGLOGfile} 2>&1
-chmod 777 ${GRAPHICOUTPUTdir}/swan*hr*.png
-figsTarFile="shiproute_plots_CG1_${yyyy}${mon}${dd}${hh}.tar.gz"
-cd ${GRAPHICOUTPUTdir}
-tar cvfz ${figsTarFile} *.png >> ${DEBUGLOGfile} 2>&1
-
-
-inputparm="${RUNdir}/inputCG${CGNUM}"
-if [ ! -e ${inputparm} ]
-then
-   msg="FATAL ERROR: Missing inputCG${CGNUM} file. Cannot open ${inputparm}"
-   postmsg $jlogfile "$msg"
-   export err=1; err_chk
-fi
-
-
-# 1) Parse YYYY MM DD HH MM from the INPGRID WIND line
-init="$(awk '/^INPGRID[[:space:]]+WIND/{print $11; exit}' "$inputparm")"  # e.g., 20250911.1800
-ts="${init//[^0-9]/}"
-yyyy="${ts:0:4}"; mon="${ts:4:2}"; dd="${ts:6:2}"; hh="${ts:8:2}"; mm="${ts:10:2}"
-
-# Sanity check
-if [ -z "$yyyy$mon$dd$hh$mm" ]; then
-  echo "ERROR: could not parse INPGRID WIND time from $inputparm" >&2
-  export err=1; err_chk
-fi
-
-# 2) Build PDY and cycle
-export PDY_INPUT="${yyyy}${mon}${dd}"
-
-# Prefer workflow cycle file; fallback to parsed hour
-cycleout="$(awk 'NR==1{print $1}' "${RUNdir}/CYCLE" 2>/dev/null || true)"
-[ -z "${cycleout}" ] && cycleout="${hh}"
-cycleout="$(printf '%02d' "${cycleout#0}")"
-export cycleout
-
-# 3) Rebuild COMOUT for the correct day from the existing COMOUT path
-COMOUT_WFO="$(basename -- "$COMOUT")"            # -> <WFO> (site folder, e.g., box)
-COMOUT_PARENT="$(dirname -- "$COMOUT")"          # -> .../<REGION>.<PDY>
-REGION_DOT_PDY="$(basename -- "$COMOUT_PARENT")" # -> <REGION>.<PDY> (e.g., er.20250911)
-REGION_ONLY="${REGION_DOT_PDY%%.*}"              # -> <REGION> (e.g., er)
-export COMOUT_ROOT="$(dirname -- "$COMOUT_PARENT")"     # -> .../nwps/v1.5.0
-
-export COMOUT_CORRECT="${COMOUT_ROOT}/${REGION_ONLY}.${PDY_INPUT}/${COMOUT_WFO}"
-
-
-
-cycleout=$(awk '{print $1;}' ${RUNdir}/CYCLE)
-COMOUTCYC="${COMOUT_CORRECT}/${cycleout}/CG1"
-mkdir -p $COMOUTCYC
-cp -fpv ${figsTarFile} $COMOUTCYC/${figsTarFile} >> ${DEBUGLOGfile} 2>&1
-
-echo "Cleaning ${PROCdir} directory" >> ${DEBUGLOGfile} 2>&1
-#AW20191121 find ${PROCdir} -name "*.png" -print | xargs rm -fv >> ${DEBUGLOGfile} 2>&1
-
-echo "Ship route plotting complete for ${SITEID}" | tee -a ${LOGFILE}
-date -u | tee -a ${LOGFILE}
-date +%s > ${PROCdir}/end_secs.txt
-
-START=$(cat ${PROCdir}/start_secs.txt)
-FINISH=$(cat ${PROCdir}/end_secs.txt)
-PROCNAME="Ship route plotting for ${siteid}"
-calc_runtime ${START} ${FINISH} "${PROCNAME}"| tee -a ${LOGFILE}
 
 exit 0
 # -----------------------------------------------------------

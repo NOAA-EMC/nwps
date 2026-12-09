@@ -62,7 +62,7 @@ function HelpMessage()
     echo " --nodownload             Do not re-download Regional, NDFD, or GFS winds"
     echo ""
     echo "Advanced options:"
-    echo " --waterlevels XXXXXX     Specify ESTOFS or PSURGE. If not specified default is No."
+    echo " --waterlevels XXXXXX     Specify STOFS or PSURGE. If not specified default is No."
     echo " --excd nn                Specify if you want to use 10, 20, 30, 40, or 50 exceedance. If not specified, default is 10."
     echo " --deltac nnnn            Specify DELTAC value in seconds"
     echo " --windfile filename.txt  Start model run using archived wind file" 
@@ -161,9 +161,9 @@ Default_RTOFS="Yes"
 Default_WEB="NO"
 # WW 20201016 set COLDSTART in ecFlow_ui if necessary
 # Default_HOTSTART="TRUE"
-[ ${COLDSTART} == "YES" ] && Default_HOTSTART="FALSE" || Default_HOTSTART="TRUE"
+[ "${COLDSTART}" == "YES" ] && Default_HOTSTART="FALSE" || Default_HOTSTART="TRUE"
 #
-Default_WATERLEVELS="ESTOFS"
+Default_WATERLEVELS="STOFS"
 Default_EXCD="10"
 
 # Check for unset ENV vars
@@ -221,7 +221,7 @@ if [ "${WINDS,,}" == "forecaster" ]; then
                msg="FATAL ERROR: CTL file missing in AWIPS submission. NWPS will not be executed."
                postmsg "$jlogfile" "$msg"
                cp -fv  ${RUNdir}/Warn_Forecaster_${SITEID}.${PDY}.txt ${GESOUT}/warnings/Warn_Forecaster_${SITEID}.${PDY}.txt
-               echo "ABORTED $FORECASTWINDdir/${NewestWind} AT $(date -u "+%Y%m%d%H%M")" >> ${dcom_hist}
+               echo "ABORTED $FORECASTWINDdir/${NewestWind} AT $($MDATE)" >> ${dcom_hist}
                export err=1; err_chk
             else
                numlines=$(cat ${ctlfile} | wc -l)
@@ -232,7 +232,7 @@ if [ "${WINDS,,}" == "forecaster" ]; then
                   msg="FATAL ERROR: CTL file from AWIPS is corrupt. NWPS will not be executed."
                   postmsg "$jlogfile" "$msg"
                   cp -fv  ${RUNdir}/Warn_Forecaster_${SITEID}.${PDY}.txt ${GESOUT}/warnings/Warn_Forecaster_${SITEID}.${PDY}.txt
-                  echo "ABORTED $FORECASTWINDdir/${NewestWind} AT $(date -u "+%Y%m%d%H%M")" >> ${dcom_hist}
+		  echo "ABORTED $FORECASTWINDdir/${NewestWind} AT $($MDATE)" >> ${dcom_hist}
                   export err=1; err_chk
                else
 	          cp -fpv ${ctlfile} ${INPUTdir}/${siteid}_inp_args.ctl
@@ -240,7 +240,7 @@ if [ "${WINDS,,}" == "forecaster" ]; then
             fi
 	    let minwindhours=${Default_RUNLEN}+1 # NOTE: We need to have the 1 extra hour to nested grids
 	    #AW ${EXECnwps}/check_awips_windfile --max-speed 199. --verbose --debug ${windfile} > ${LOGdir}/gfe_wind_file_check.log
-	    ${EXECnwps}/check_awips_windfile --verbose --debug ${windfile} > ${LOGdir}/gfe_wind_file_check.log
+	    ${EXECnwps}/nwps_utils_check_awips_windfile --verbose --debug ${windfile} > ${LOGdir}/gfe_wind_file_check.log
 	    if [ $? -ne 0 ]; then
 		warnings="YES"
 		echo "WARNING - We received bad GFE wind file, forecaster wind file has bad values. Will fail over to GFS data." | tee -a ${LOGdir}/run_nwps.log
@@ -292,7 +292,7 @@ if [ "${WINDS,,}" == "forecaster" ]; then
         else
             # Check that the initialization time in the GFE wind file is not more than 6 h in the future
             init_epoch=`grep Wind_Mag_SFC:validTimes ${WindFileName} | cut -c29-38 | tail -1`
-            pdy_epoch=`date +%s`
+            pdy_epoch=$(perl -e 'print time')
             init_str=`date -d @${init_epoch} +'%Y%m%d %HZ'`
             init_win1_str=`date -d "-72 hours" +'%Y%m%d %HZ'`
             init_win2_str=`date -d "+6 hours" +'%Y%m%d %HZ'`
@@ -301,7 +301,7 @@ if [ "${WINDS,,}" == "forecaster" ]; then
                msg="FATAL ERROR: Forecast analysis time ${init_str} is too far in the future. NWPS will not be executed. Resubmit with an analysis time between ${init_win1_str} and ${init_win2_str}."
                postmsg "$jlogfile" "$msg"
                cp -fv  ${RUNdir}/Warn_Forecaster_${SITEID}.${PDY}.txt ${GESOUT}/warnings/Warn_Forecaster_${SITEID}.${PDY}.txt
-               echo "ABORTED $FORECASTWINDdir/${NewestWind} AT $(date -u "+%Y%m%d%H%M")" >> ${dcom_hist}
+               echo "ABORTED $FORECASTWINDdir/${NewestWind} AT $($MDATE)" >> ${dcom_hist}
                export err=1; err_chk
             fi
 	fi 
@@ -409,7 +409,7 @@ else
             postmsg "$jlogfile" "$msg"
             mkdir -p $GESOUT/warnings
             cp -fv  ${RUNdir}/Warn_Forecaster_${SITEID}.${PDY}.txt ${GESOUT}/warnings/Warn_Forecaster_${SITEID}.${PDY}.txt
-            echo "ABORTED $FORECASTWINDdir/${NewestWind} AT $(date -u "+%Y%m%d%H%M")" >> ${dcom_hist}
+            echo "ABORTED $FORECASTWINDdir/${NewestWind} AT $($MDATE)" >> ${dcom_hist}
             export err=1; err_chk
 	fi
     else
@@ -551,11 +551,25 @@ if [ "${SITEID}" == "MHX" ] || [ "${SITEID}" == "TBW" ] || [ "${SITEID}" == "MFL
    || [ "${SITEID}" == "GUA" ] || [ "${SITEID}" == "MLB" ] || [ "${SITEID}" == "JAX" ] \
    || [ "${SITEID}" == "CHS" ] || [ "${SITEID}" == "ILM" ] || [ "${SITEID}" == "PHI" ] \
    || [ "${SITEID}" == "GYX" ] || [ "${SITEID}" == "KEY" ] || [ "${SITEID}" == "TAE" ] \
-   || [ "${SITEID}" == "MOB" ] || [ "${SITEID}" == "HGX" ]
+   || [ "${SITEID}" == "MOB" ] || [ "${SITEID}" == "HGX" ] \
+   || [ "${SITEID}" == "LOX" ] || [ "${SITEID}" == "MTR" ] \
+   || [ "${SITEID}" == "EKA" ] || [ "${SITEID}" == "MFR" ] \
+   || [ "${SITEID}" == "PQR" ] \
+   || [ "${SITEID}" == "AER" ] || [ "${SITEID}" == "AFG" ] \
+   || [ "${SITEID}" == "AJK" ] \
+   || [ "${SITEID}" == "BRO" ] \
+   || [ "${SITEID}" == "LCH" ] || [ "${SITEID}" == "LIX" ] \
+   || [ "${SITEID}" == "LWX" ]
 then
    export MODELCORE="UNSWAN"
 else
    export MODELCORE="SWAN"
+fi
+
+# Set selected WFOs to use depth-integrated currents from STOFS
+if [ "${SITEID}" == "PQR" ] || [ "${SITEID}" == "EKA" ] || [ "${SITEID}" == "SEW" ]
+then
+   export RTOFS="STOFSCUR"
 fi
 
 cat /dev/null > ${LOGdir}/run_nwps.log
@@ -689,46 +703,10 @@ then
     EXCD="10"
 fi
 
-#AW # 05/25/2017: If using RTOFS or water levels, check to see if we have init files
-#AW if [ "${RTOFS^^}" == "YES" ]; then
-#AW     export RTOFS="YES" # Signal pre-processing script to get NCEP init files
-#AW     if [ ! -d ${COMINrtofs} ]; then
-#AW 	if [ ! -d ${COMINrtofsm1} ]; then
-#AW 	    export RTOFS="NO" # Signal pre-processing skip this init
-#AW 	    echo "WARNING: RTOFS input selected but we have no input files, disabling RTOFS" | tee -a ${RUNdir}/Warn_Forecaster_${SITEID}.${PDY}.txt
-#AW 	fi
-#AW     fi
-#AW fi
-#AW 
-#AW 
-#AW if [ "${WATERLEVELS^^}" == "YES" ] || [ "${WATERLEVELS^^}" == "ESTOFS" ]; then
-#AW     export WATERLEVELS="ESTOFS"
-#AW     export ESTOFS="YES" # Signal pre-processing script to get NCEP init files
-#AW     if [ ! -d ${COMINestofs} ]; then
-#AW 	if [ ! -d ${COMINestofsm1} ]; then
-#AW 	    export WATERLEVELS="NO"
-#AW 	    export ESTOFS="NO" # Signal pre-processing skip this init
-#AW 	    echo "WARNING: ESTOFS input selected but we have no input files, disabling ESTOFS" | tee -a ${RUNdir}/Warn_Forecaster_${SITEID}.${PDY}.txt
-#AW 	fi
-#AW     fi
-#AW fi
-#AW 
-#AW if [ "${WATERLEVELS^^}" == "PSURGE" ]; then
-#AW     export WATERLEVELS="PSURGE"
-#AW     export PSURGE="YES" # Signal pre-processing script to get NCEP init files
-#AW     if [ ! -d ${COMINpsurge} ]; then
-#AW 	if [ ! -d ${COMINpsurgem1} ]; then
-#AW 	    export WATERLEVELS="NO"
-#AW 	    export PSURGE="NO" # Signal pre-processing skip this init
-#AW 	    echo "WARNING: PSURGE input selected but we have no input files, disabling PSURGE" | tee -a ${RUNdir}/Warn_Forecaster_${SITEID}.${PDY}.txt
-#AW 	fi
-#AW     fi
-#AW fi
-
 #Cleanup
 if [ -e ${RUNdir}/Psurge_End_Time ]; then rm ${RUNdir}/Psurge_End_Time; fi
 if [ -e ${RUNdir}/nortofs ]; then rm ${RUNdir}/nortofs; fi
-if [ -e ${RUNdir}/noestofs ]; then rm ${RUNdir}/noestofs; fi
+if [ -e ${RUNdir}/nostofs ]; then rm ${RUNdir}/nostofs; fi
 if [ -e ${RUNdir}/nopsurge ]; then rm ${RUNdir}/nopsurge; fi
 
 export MODELCORE=$(echo ${MODELCORE} | tr [:lower:] [:upper:])
@@ -737,7 +715,7 @@ echo "WAVE MODEL CORE:  ${MODELCORE}"
 echo "Wave model core:  ${modelcore}" | tee -a ${LOGdir}/run_nwps.log
 echo "Starting model run" | tee -a ${LOGdir}/run_nwps.log 
 echo -n "Start time: "
-date -u | tee -a ${LOGdir}/run_nwps.log 
+echo "$($MDATE)" | tee -a ${LOGdir}/run_nwps.log 
 
 echo "${USHnwps}/nwps_preproc.sh" | tee -a ${LOGdir}/run_nwps.log
 echo "RUNLEN=${RUNLEN} WNA=${WNA} NESTS=${NESTS} RTOFS=${RTOFS} WINDS=${WINDS} WEB=${WEB} PLOT=${PLOT} USERDELTAC=${USERDELTAC} HOTSTART=${HOTSTART} WATERLEVELS=${WATERLEVELS} MODELCORE=${MODELCORE} EXCD=${EXCD}" | tee -a ${LOGdir}/run_nwps.log
@@ -758,20 +736,20 @@ cd ${RUNdir}
 
 inputparm="${RUNdir}/inputCG1"
 if [ ! -e ${inputparm} ]
-then    
+then
    msg="FATAL ERROR: Missing inputCG1 file. Cannot open ${inputparm}"
    postmsg $jlogfile "$msg"
    export err=1; err_chk
-fi          
-            
-            
+fi
+
+
 # 1) Parse YYYY MM DD HH MM from the INPGRID WIND line
 init="$(awk '/^INPGRID[[:space:]]+WIND/{print $11; exit}' "$inputparm")"  # e.g., 20250911.1800
 ts="${init//[^0-9]/}"
 yyyy="${ts:0:4}"; mon="${ts:4:2}"; dd="${ts:6:2}"; hh="${ts:8:2}"; mm="${ts:10:2}"
-            
+
 echo ${hh} > ${RUNdir}/CYCLE
-            
+
 # Sanity check
 if [ -z "$yyyy$mon$dd$hh$mm" ]; then
   echo "ERROR: could not parse INPGRID WIND time from $inputparm" >&2
@@ -782,10 +760,10 @@ fi
 export PDY_INPUT="${yyyy}${mon}${dd}"
 
 # Prefer workflow cycle file; fallback to parsed hour
-cycleout="$(awk 'NR==1{print $1}' "${RUNdir}/CYCLE" 2>/dev/null || true)"
-[ -z "${cycleout}" ] && cycleout="${hh}"
-cycleout="$(printf '%02d' "${cycleout#0}")"
-export cycleout
+cycle="$(awk 'NR==1{print $1}' "${RUNdir}/CYCLE" 2>/dev/null || true)"
+[ -z "${cycle}" ] && cycle="${hh}"
+cycle="$(printf '%02d' "${cycle#0}")"
+export cycle
 
 # 3) Rebuild COMOUT for the correct day from the existing COMOUT path
 COMOUT_WFO="$(basename -- "$COMOUT")"            # -> <WFO> (site folder, e.g., box)
@@ -823,7 +801,7 @@ fi
 ecflow_client --alter change label DCOM "`echo $NewestWind`" $ECF_NAME
 
 echo -n "End time: "
-date -u | tee -a ${LOGdir}/run_nwps.log 
+echo "$($MDATE)" | tee -a "${LOGdir}/run_nwps.log"
 exit 0
 # ----------------------------------------------------------- 
 # ******************************* 

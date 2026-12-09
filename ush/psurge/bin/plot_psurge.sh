@@ -1,4 +1,5 @@
 #!/bin/bash
+set -xa
 # -----------------------------------------------------------
 # UNIX Shell Script
 # Tested Operating System(s): RHEL 5, 6
@@ -48,7 +49,7 @@ INPUTdir="${INPUTdir}/psurge"
 BINdir="${RUNdir}/bin"
 ETCdir="${RUNdir}/grads/etc"
 GRADSOUTPUTdir="${OUTPUTdir}/grads"
-WRITEDAT="${EXECnwps}/writedat"
+WRITEDAT="${EXECnwps}/nwps_utils_writedat"
 
 if [ ! -e ${VARdir} ]; then mkdir -p ${VARdir}; fi
 if [ ! -e ${LOGdir} ]; then mkdir -p ${LOGdir}; fi

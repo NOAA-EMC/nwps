@@ -1,7 +1,7 @@
-<!--include virtual="/nwps/templates/nwps_format_top.shtml" -->
-<!--if expr="$HTTP_USER_AGENT != /Windows CE/ && $HTTP_USER_AGENT != /Android/ && $HTTP_USER_AGENT != /Mobile/" -->
-  <!--include virtual="/nwps/templates/mmab_standard_emc_top.shtml" -->
-<!--endif -->  
+<!--#include virtual="/nwps/templates/nwps_format_top.shtml" -->
+<!--#if expr="$HTTP_USER_AGENT != /Windows CE/ && $HTTP_USER_AGENT != /Android/ && $HTTP_USER_AGENT != /Mobile/" -->
+  <!--#include virtual="/nwps/templates/mmab_standard_emc_top.shtml" -->
+<!--#endif -->  
 <meta charset="utf-8">
 <meta name="viewport" content="initial-scale=1.0,maximum-scale=1.0,user-scalable=no,width=device-width">
 <link rel="stylesheet" href="https://js.arcgis.com/4.1/esri/css/main.css">
@@ -16,7 +16,7 @@
       width: 100%;
     }
 </style>
-<script type="text/javascript" src="/nwps/js/esri_viewer_test.js"></script>
+<script type="text/javascript" src="/nwps/para/js/esri_viewer_20251207.js"></script>
 <style>
     .esriPopup .sizer
     {
@@ -30,12 +30,9 @@ window.addEventListener('touchmove', function(event) {
   }, false); 
 </script>
 
-<div align="center" style="padding: 4px; font-family: Arial, sans-serif;">
-    <div style="font-size: x-large; font-weight: bold;">
-        NWPS <span style="font-style: italic;">Nearshore Wave Prediction System</span>
-    </div>
-
-    <!-- Operational Disclaimer Banner -->
+<div align="center" style="padding: 4px; font-family: Arial, sans-serif; font-size: x-large; font-weight: bold;">
+  ***EXPERIMENTAL*** NWPS <span style="font-style: italic;">Nearshore Wave Prediction System</span> ***EXPERIMENTAL***
+      <!-- Operational Disclaimer Banner -->
     <div style="
         background-color: #fff3cd;
         color: #856404;
@@ -48,20 +45,15 @@ window.addEventListener('touchmove', function(event) {
         font-weight: normal;
         line-height: 1.4;
     ">
-	⚠️ <strong>NOTICE:</strong> While underlying model data is operational and can be found at 
-	<a href="https://nomads.ncep.noaa.gov" target="_blank" rel="noopener noreferrer" style="color: #0056b3; text-decoration: underline;">
+        ⚠️ <strong>NOTICE:</strong> While underlying model data is operational and can be found at
+        <a href="https://nomads.ncep.noaa.gov" target="_blank" rel="noopener noreferrer" style="color: #0056b3; text-decoration: underline;">
     nomads.ncep.noaa.gov
-	</a>, 
-	this website is <strong>not subject to 24/7 support and may be delayed or unavailable at times (e.g. due to maintenance)</strong>.
+        </a>,
+        this website is <strong>not subject to 24/7 support and may be delayed or unavailable at times (e.g. due to maintenance)</strong>.
     </div>
 </div>
 
 <div id="viewDiv"></div>
-
-
-<!-- DAP --script-->
-<script src="//dap.digitalgov.gov/Universal-Federated-Analytics-Min.js?agency=DOC&amp;subagency=NOAA" id="_fed_an_ua_tag"></script>
-
 
 <table align="center" width="95%" cellspacing="0" cellpadding="0" border="0" align="center">
 <tr>
@@ -91,8 +83,8 @@ window.addEventListener('touchmove', function(event) {
 </td>
 </tr>
 </table>
-<!--if expr="$HTTP_USER_AGENT != /Windows CE/ && $HTTP_USER_AGENT != /Android/ && $HTTP_USER_AGENT != /Mobile/" -->
-  <!--include virtual="/nwps/templates/mmab_standard_emc_bottom.shtml" -->
-<!--endif -->  
+<!--#if expr="$HTTP_USER_AGENT != /Windows CE/ && $HTTP_USER_AGENT != /Android/ && $HTTP_USER_AGENT != /Mobile/" -->
+  <!--#include virtual="/nwps/templates/mmab_standard_emc_bottom.shtml" -->
+<!--#endif -->  
 </body>
 </html>

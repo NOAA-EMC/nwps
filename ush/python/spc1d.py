@@ -65,7 +65,7 @@ xvals = np.linspace(0, 0.5, num=cols)
 #for x in range(len(xval)):
 #    xvals.append(float(xval[x]))
     
-data = np.fromfile(bfile, dtype=np.float32) # read the binary data
+data = np.fromfile(bfile, dtype=float32) # read the binary data
 data = data.reshape((rows,cols)) # reshape the data file
 
 cfile.close()
@@ -120,9 +120,9 @@ for i in range(timeSteps):
     # Customize the axis of the plot
     ax=gca()
     ax.xaxis.set_major_locator(MultipleLocator(0.05))
-    ax.xaxis.grid(b=True, which='major', color='#C0C0C0', linestyle=':')
+    ax.xaxis.grid(True, which='major', color='#C0C0C0', linestyle=':')
     ax.yaxis.set_major_locator(MultipleLocator(ySpace))
-    ax.yaxis.grid(b=True, which='major', color='#C0C0C0', linestyle=':')
+    ax.yaxis.grid(True, which='major', color='#C0C0C0', linestyle=':')
     ax.tick_params( labelsize='x-small')
     ax.set_xlabel('Frequency [Hz]')
     ax.set_ylabel('Energy [m2/Hz]')

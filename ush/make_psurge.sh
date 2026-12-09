@@ -26,7 +26,7 @@
 # 2) Call make_psurge_final.sh to perform the final 
 #    high-res water level field extraction for those WFOs  
 #    selected to wfo_cmdfile in Step (1) above, e.g.
-#    ${NWPSdir}/ush/make_psurge_final.sh  mfl 3600
+#    ${HOMEnwps}/ush/make_psurge_final.sh  mfl 3600
 #
 # These steps use the program psurge2nwps, which has the 
 # following functionality:
@@ -65,6 +65,8 @@ echo "=                  RUNNING MAKE_PSURGE                      ="
 echo "=                                                           ="
 echo "============================================================="
 
+set -xa
+
 # 1) Prepare the list of WFO domains to process, based on a quick
 #    scan of their P-Surge coverage for a given storm.
 ${USHnwps}/make_psurge_init.sh
@@ -73,7 +75,7 @@ export err=$?; err_chk
 # 2) Call make_psurge_final.sh to perform the final high-res 
 #    water level field extraction for those WFOs selected to wfo_cmdfile 
 #    in Step (1) above, e.g.
-#    ${NWPSdir}/ush/make_psurge_final.sh  mfl 3600
+#    ${HOMEnwps}/ush/make_psurge_final.sh  mfl 3600
 cd ${RUNdir}
 ##Running 24 tasks, 6 per node (on a total of 4 nodes)
 # aprun -n24 -N6 -j1 -d1 cfp ${RUNdir}/wfo_cmdfile
@@ -120,13 +122,13 @@ mv /tmp/wfo_cmdfile /tmp/wfo_cmdfile.orig ${RUNdir}
 
 export CFP_VERBOSE=1
 cmd="mpiexec -np 24 --cpu-bind verbose,core cfp ${RUNdir}/wfo_cmdfile"
-echo "${0}: info: before ${cmd} at `date`"
+echo "${0}: info: before ${cmd} at $($NDATE)"
 t0=$SECONDS
 # eval ${cmd}
 mpiexec -np 24 --cpu-bind verbose,core cfp ${RUNdir}/wfo_cmdfile
 export err=$?; err_chk
 t1=$SECONDS
-echo "${0}: info: after ${cmd} at `date`"
+echo "${0}: info: after ${cmd} at $($NDATE)"
 echo "${0}: info: '${cmd}' took $(( ( t1 - t0 ) + 1 )) wallclock seconds."
 unset CFP_VERBOSE
 
@@ -145,5 +147,6 @@ rm ${RUNdir}/*.txt
 rm ${RUNdir}/*.dat
 rm ${RUNdir}/*.datum
 rm ${RUNdir}/*.grib2 
+
 echo "mpiexec complete"
 exit 0

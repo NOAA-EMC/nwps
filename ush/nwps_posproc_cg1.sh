@@ -28,7 +28,7 @@ ndata=1
 while read p; do
   echo ${ndata} $p
    if [ ${ndata} -eq 1 ]; then
-    NWPSdir=$p;
+    HOMEnwps=$p;
    fi
    if [ ${ndata} -eq 2 ]; then
      ISPRODUCTIO=$p;
@@ -82,7 +82,7 @@ while read p; do
      RTOFS=$p;
    fi
    if [ ${ndata} -eq 19 ]; then
-     ESTOFS=$p;
+     STOFS=$p;
    fi
    if [ ${ndata} -eq 20 ]; then
      WINDS=$p;
@@ -102,11 +102,11 @@ while read p; do
   ndata=$(( $ndata + 1 ))
 done < ${RUNdir}/info_to_nwps_coremodel.txt
 
-#export NWPSdir DEBUGGING DEBUG_LEVEL BATHYdb SHAPEFILEdb ARCHdir
+#export HOMEnwps DEBUGGING DEBUG_LEVEL BATHYdb SHAPEFILEdb ARCHdir
 #export DATAdir LOGdir VARdir OUTPUTdir RUNdir TMPdir RUNLEN
-#export NEST RTOFS ESTOFS WEB PLOT MODELCORE LOGdir SITEID WNA 
+#export NEST RTOFS STOFS WEB PLOT MODELCORE LOGdir SITEID WNA 
 #export WINDS INPUTdir  ISPRODUCTIO DATAdir
-#source ${NWPSdir}/parm/platform/set_platform.sh
+#source ${HOMEnwps}/parm/platform/set_platform.sh
 logrunup=${LOGdir}/runup.log
 echo "NWPS posproc_CG${CGNUM} " | tee -a $logfile
 
@@ -127,7 +127,7 @@ echo " " | tee -a $logrunup
 inputparm="${RUNdir}/inputCG${CGNUM}"
 if [ ! -e ${inputparm} ]
 then
-   msg="FATAL ERROR:Missing inputCG${CGNUM} file. Cannot open ${inputparm}"
+   msg="FATAL ERROR: Runup program: Missing inputCG${CGNUM} file. Cannot open ${inputparm}"
    postmsg $jlogfile "$msg"
    export err=1; err_chk
 fi
@@ -214,11 +214,12 @@ export COMOUT_CORRECT="${COMOUT_ROOT}/${REGION_ONLY}.${PDY_INPUT}/${COMOUT_WFO}"
      echo "date_stamp: ${date_stamp}"  | tee -a $logrunup
      CYCLErunup="${hh}${mm}" 
      CYCLErunupout="${hh}"
-     # nomenclature input file for run_runup.sh e.g 20m_contour_CG2.20150202_0000_MHX
+     # nomenclature input file for run_runup.sh e.g 20m_contour_cg2.20150202_0000_MHX
      fileor="${dpt_runup_contour}_contour_CG${CGNUM}"
-     filein="${dpt_runup_contour}_contour_CG${CGNUM}.${yyyy}${mon}${dd}_${CYCLErunup}_${SITEID}"
-     #fileout="${dpt_runup_contour}_CG${CGNUM}_runup.${yyyy}${mon}${dd}_${hh}${mm}_${SITEID}.txt"
-     #fileout="${WFO}_${NET}_${dpt_runup_contour}_CG${CGNUM}_runup.${yyyy}${mon}${dd}_${hh}${mm}"
+     filein="${dpt_runup_contour}_contour_cg${CGNUM}.${yyyy}${mon}${dd}_${CYCLErunup}_${SITEID}"
+     filecomout="${NET}.t${hh}z.${dpt_runup_contour}_contour_cg${CGNUM}.${siteid}.txt"
+     #fileout="${dpt_runup_contour}_cg${CGNUM}_runup.${yyyy}${mon}${dd}_${hh}${mm}_${SITEID}.txt"
+     #fileout="${WFO}_${NET}_${dpt_runup_contour}_cg${CGNUM}_runup.${yyyy}${mon}${dd}_${hh}${mm}"
      echo "filein: ${filein}"  | tee -a $logrunup
      cp -fvp ${RUNdir}/${fileor} .
      cp ${fileor} ${filein}    | tee -a $logrunup
@@ -237,21 +238,22 @@ export COMOUT_CORRECT="${COMOUT_ROOT}/${REGION_ONLY}.${PDY_INPUT}/${COMOUT_WFO}"
 
      cycle=$(awk '{print $1;}' ${RUNdir}/CYCLE)
      COMOUTCYC="${COMOUT_CORRECT}/${cycle}/CG${CGNUM}"
+     
      if [ "${SENDCOM}" == "YES" ]; then
         mkdir -p $COMOUTCYC
-        cp -fv  ${OUTDIRrunup}/${filein} ${COMOUTCYC}/${filein}
+        cp -fv  ${OUTDIRrunup}/${filein} ${COMOUTCYC}/${filecomout}
         cp -fv  ${OUTDIRrunup}/${FORT22} ${COMOUTCYC}/${FORT22}
-        if [ "$SENDDBN" = 'YES' ]
-        then
-             echo "Sending ${FORT22} to DBNET."
-             $DBNROOT/bin/dbn_alert MODEL NWPS_ASCII_RUNUP ${job} ${COMOUTCYC}/${FORT22}
+	    if [ "${SENDDBN}" == "YES" ]
+	    then
+          echo "Sending ${FORT22} to DBNET."
+          $DBNROOT/bin/dbn_alert MODEL NWPS_ASCII_RUNUP ${job} ${COMOUTCYC}/${FORT22}
         fi
      fi
 
-     gribfile=$(ls ${DATA}/output/grib2/CG${CGNUM}/*CG${CGNUM}_????????_????.grib2 | xargs -n 1 basename | tail -n 1)
+     gribfile=$(ls ${DATA}/output/grib2/CG${CGNUM}/nwps.t${cycle}*.CG${CGNUM}.???.grib2 | xargs -n 1 basename | tail -n 1)
      fullname=`echo $gribfile | cut -c14-26`
      GRIB2file=${NWPSDATA}/output/grib2/CG${CGNUM}/${gribfile}
-     WAVE_RUNUP_TO_BIN="${EXECnwps}/wave_runup_to_bin"
+     WAVE_RUNUP_TO_BIN="${EXECnwps}/nwps_utils_wave_runup_to_bin"
      cgnCLON1=$(${WGRIB2} ${GRIB2file} -V -d 1 | grep lon | grep to | grep by | awk '{ print $2 }')
      cgnLON1=$(echo "${cgnCLON1} - 360" | bc)
      cgnCLON2=$(${WGRIB2} ${GRIB2file} -V -d 1 | grep lon | grep to | grep by | awk '{ print $4 }')
@@ -273,8 +275,8 @@ export COMOUT_CORRECT="${COMOUT_ROOT}/${REGION_ONLY}.${PDY_INPUT}/${COMOUT_WFO}"
 	 sed -i s/'<< SET LA2 >>'/${cgnLAT2}/g ${parm}.meta
 	 sed -i s/'<< SET LO1 >>'/${cgnLON1}/g ${parm}.meta
 	 sed -i s/'<< SET LO2 >>'/${cgnLON2}/g ${parm}.meta
-	 echo "${WAVE_RUNUP_TO_BIN} -v -d -c ${SWAN_RUNUP_OUTPUT_FILE} ${parm} ${parm}.meta ${parm}_templates.grib2 ${parm}_points.bin"
-	 ${WAVE_RUNUP_TO_BIN} -v -d -c ${SWAN_RUNUP_OUTPUT_FILE} ${parm} ${parm}.meta ${parm}_templates.grib2 ${parm}_points.bin
+	 echo "${WAVE_RUNUP_TO_BIN} -v -d -c ${SWAN_RUNUP_OUTPUT_FILE} ${parm} ${parm}.meta ${parm}_templates.grib2 ${parm}_points.bin" | tee -a $logrunup
+	 ${WAVE_RUNUP_TO_BIN} -v -d -c ${SWAN_RUNUP_OUTPUT_FILE} ${parm} ${parm}.meta ${parm}_templates.grib2 ${parm}_points.bin >> $logrunup
 	 if [ $? -eq 0 ]; then
 	     echo "${WGRIB2} ${parm}_templates.grib2  -no_header -import_bin ${parm}_points.bin -grib_out ${parm}_final_runup.grib2"
 	     ${WGRIB2} ${parm}_templates.grib2  -no_header -import_bin ${parm}_points.bin -grib_out ${parm}_final_runup.grib2
@@ -292,8 +294,6 @@ export COMOUT_CORRECT="${COMOUT_ROOT}/${REGION_ONLY}.${PDY_INPUT}/${COMOUT_WFO}"
              echo "cat ${parm}_final_runup.grib2 >> final_runup.grib2"
 	     cat ${parm}_final_runup.grib2 >> final_runup.grib2
 	 done
-	 #cp -f final_runup.grib2 ${COMOUTCYC}/${siteid}_nwps_CG${CGNUM}_${fullname}_RipRunup.grib2
-	 #cp -f final_runup.grib2 ${NWPSDATA}/output/grib2/CG${CGNUM}/${siteid}_nwps_CG${CGNUM}_${fullname}_RipRunup.grib2
          echo "Copying final_runup.grib2 to ${GRIB2file}"
          ${WGRIB2} -count final_runup.grib2
          echo "cat final_runup.grib2 >> ${GRIB2file}"
@@ -331,24 +331,22 @@ export COMOUT_CORRECT="${COMOUT_ROOT}/${REGION_ONLY}.${PDY_INPUT}/${COMOUT_WFO}"
      cycleout=$(awk '{print $1;}' ${RUNdir}/CYCLE)
      COMOUTCYC="${COMOUT_CORRECT}/${cycleout}/${RIPDOMAIN}"
      mkdir -p $COMOUTCYC
-     cp -fv  ${RIPDATA}/${CGCONT} ${COMOUTCYC}/${CGCONT}
+     cp -fv  ${RIPDATA}/${CGCONT} ${COMOUTCYC}/${COM_CGCONT}
      cp -fv  ${RIPDATA}/${FORT23} ${COMOUTCYC}/${FORT23}
+
 
      if [ "$SENDDBN" = 'YES' ]
      then
          echo "Sending ${FORT23} to DBNET."
-	 $DBNROOT/bin/dbn_alert MODEL NWPS_ASCII_RIPPROB ${job} ${COMOUTCYC}/${FORT23}
+	     $DBNROOT/bin/dbn_alert MODEL NWPS_ASCII_RIPPROB ${job} ${COMOUTCYC}/${FORT23}
      fi
-
-     mkdir -p $GESOUT/riphist/${SITEID}
-     cp -fv  ${RIPDATA}/${CGCONT} ${GESOUT}/riphist/${SITEID}/${CGCONT}
 
      SWAN_RIP_OUTPUT_FILE="${RIPDATA}/${FORT23}"
      rip_current_meta_template="${FIXnwps}/templates/RIP.meta"
      rip_current_meta="${RIPDATA}/RIP.meta"
      cat ${rip_current_meta_template} > ${rip_current_meta}
-     RIP_CURRENT_TO_BIN="${EXECnwps}/rip_current_to_bin"
-     gribfile=$(ls ${DATA}/output/grib2/CG${CGNUM}/???_nwps_CG${CGNUM}_????????_????.grib2 | xargs -n 1 basename | tail -n 1)
+     RIP_CURRENT_TO_BIN="${EXECnwps}/nwps_utils_rip_current_to_bin"
+     gribfile=$(ls ${DATA}/output/grib2/CG${CGNUM}/nwps.t${cycleout}*.CG${CGNUM}.???.grib2 | xargs -n 1 basename | tail -n 1)
      fullname=`echo $gribfile | cut -c14-26`
      GRIB2file=${NWPSDATA}/output/grib2/CG${CGNUM}/${gribfile}
      cgnCLON1=$(${WGRIB2} ${GRIB2file} -V -d 1 | grep lon | grep to | grep by | awk '{ print $2 }')
@@ -367,12 +365,12 @@ export COMOUT_CORRECT="${COMOUT_ROOT}/${REGION_ONLY}.${PDY_INPUT}/${COMOUT_WFO}"
      sed -i s/'<< SET LO2 >>'/${cgnLON2}/g ${rip_current_meta}
      if [ "${SITEID}" == "GUM" ]; then
         # Write only original output points to file
-        echo "${RIP_CURRENT_TO_BIN} -v -d ${SWAN_RIP_OUTPUT_FILE} ${rip_current_meta} ${RIPDATA}/templates.grib2 ${RIPDATA}/points.bin"
-        ${RIP_CURRENT_TO_BIN} -v -d ${SWAN_RIP_OUTPUT_FILE} ${rip_current_meta} ${RIPDATA}/templates.grib2 ${RIPDATA}/points.bin
+        echo "${RIP_CURRENT_TO_BIN} -v -d ${SWAN_RIP_OUTPUT_FILE} ${rip_current_meta} ${RIPDATA}/templates.grib2 ${RIPDATA}/points.bin" | tee -a $logrunup
+        ${RIP_CURRENT_TO_BIN} -v -d ${SWAN_RIP_OUTPUT_FILE} ${rip_current_meta} ${RIPDATA}/templates.grib2 ${RIPDATA}/points.bin >> $logrunup
      else
         # Write a cluster of 9 at each output point to improve visibility (add argument "-c")
-        echo "${RIP_CURRENT_TO_BIN} -v -d -c ${SWAN_RIP_OUTPUT_FILE} ${rip_current_meta} ${RIPDATA}/templates.grib2 ${RIPDATA}/points.bin"
-        ${RIP_CURRENT_TO_BIN} -v -d -c ${SWAN_RIP_OUTPUT_FILE} ${rip_current_meta} ${RIPDATA}/templates.grib2 ${RIPDATA}/points.bin
+        echo "${RIP_CURRENT_TO_BIN} -v -d -c ${SWAN_RIP_OUTPUT_FILE} ${rip_current_meta} ${RIPDATA}/templates.grib2 ${RIPDATA}/points.bin" | tee -a $logrunup
+        ${RIP_CURRENT_TO_BIN} -v -d -c ${SWAN_RIP_OUTPUT_FILE} ${rip_current_meta} ${RIPDATA}/templates.grib2 ${RIPDATA}/points.bin >> $logrunup
      fi
      if [ $? -eq 0 ]; then
 	 # Only create the GRIB2 file if the encoding process is successful
@@ -451,20 +449,38 @@ then
        cp -vpf ${TEMPDIR}/*.png ${GRAPHICSdir}/.
        chmod 777 ${GRAPHICSdir}/*.png
        cd ${GRAPHICSdir}
-       figsTarFile="plots_CG${CGNUM}_${yyyy}${mon}${dd}${hh}.tar.gz"
+       #figsTarFile="plots_cg${CGNUM}_${yyyy}${mon}${dd}${hh}.tar.gz"
+       figsTarFile="nwps.t${hh}z.plots_cg${CGNUM}.${siteid}.tar.gz"
        tar cvfz ${figsTarFile} *.png
        cp ${figsTarFile} $COMOUTCYC/${figsTarFile}
+       if [ ${SENDDBN} = YES ]; then
+         ${DBNROOT}/bin/dbn_alert MODEL NWPS_PLOTS_TAR ${job} ${COMOUTCYC}/${figsTarFile}
+       fi
+
 
        CFGFILE=${FIXnwps}/shiproutes/${siteid}_shiproutes.cfg
        if [ -f  ${CFGFILE} ]; then
           # Copying shiproute plots to COMOUT
           #echo "Publishing results" | tee -a ${LOGFILE}
-          cp -pfv ${VARdir}/shiproutes/route*/swan*hr*.png ${GRAPHICSdirshiproutes}/.
-          chmod 777 ${GRAPHICSdirshiproutes}/swan*hr*.png
-          cd ${GRAPHICSdirshiproutes}
-          figsTarFile="shiproute_plots_CG1_${yyyy}${mon}${dd}${hh}.tar.gz"
-          tar cvfz ${figsTarFile} *.png
-          cp -fpv ${figsTarFile} $COMOUTCYC/${figsTarFile}
+          files=(${VARdir}/shiproutes/route*/swan*hr*.png)
+          files_exit=false
+          for f_file in "${files[@]}"; do
+            # Check if any file actually exists 
+            [ -e "$f_file" ] && files_exist=true && break
+          done
+
+          if [ "$files_exist" = true ]; then
+            cp -pfv "${files[@]}" "${GRAPHICSdirshiproutes}/."
+            chmod 777 ${GRAPHICSdirshiproutes}/swan*hr*.png
+            cd ${GRAPHICSdirshiproutes}
+            #figsTarFile="shiproute_plots_cg1_${yyyy}${mon}${dd}${hh}.tar.gz"
+	    figsTarFile="nwps.t${hh}z.shiproute_plots_cg1.${siteid}.tar.gz"
+            tar cvfz ${figsTarFile} *.png
+            cp -fpv ${figsTarFile} $COMOUTCYC/${figsTarFile}
+	    if [ ${SENDDBN} = YES ]; then
+              ${DBNROOT}/bin/dbn_alert MODEL NWPS_PLOTS_TAR ${job} ${COMOUTCYC}/${figsTarFile}
+            fi
+          fi 
        fi
     fi
 
@@ -497,12 +513,13 @@ cd ${DATA}/output/grib2/CG${CGNUM}
      mm=$(cat mm)
 
      date_stamp="${yyyy}${mon}${dd}"
-     grib2File="${siteid}_nwps_CG${CGNUM}_${date_stamp}_${hh}${mm}.grib2"
+     grib2File="nwps.t${hh}z.CG${CGNUM}.${siteid}.grib2"
+     g2f=${grib2File,,}
      cycle=$(awk '{print $1;}' ${RUNdir}/CYCLE)
      COMOUTCYC="${COMOUT_CORRECT}/${cycle}/CG${CGNUM}"
      if [ "${SENDCOM}" == "YES" ]; then
         mkdir -p $COMOUTCYC
-        cp -fv  ${grib2File} ${COMOUTCYC}/${grib2File}
+        cp -fv  ${grib2File} ${COMOUTCYC}/${g2f}
 
         # Archive restart and other processed input files
         cd ${RUNdir}
@@ -510,11 +527,21 @@ cd ${DATA}/output/grib2/CG${CGNUM}
         #cp -fv  ${RUNdir}/info* ${COMOUTCYC}/
         #cp -fv  ${RUNdir}/*.pm ${COMOUTCYC}/
         if [ "${MODELCORE}" == "SWAN" ]; then
-           cp -fv  ${RUNdir}/${date_stamp}.${cycle}00* ${COMOUTCYC}/
+	   files=(${RUNdir}/${date_stamp}.${cycle}00*)
+	   files_exit=false
+           for f_file in "${files[@]}"; do
+             # Check if any file actually exists
+             [ -e "$f_file" ] && files_exist=true && break
+           done
+           if [ "$files_exist" = true ]; then
+             cp -fv "${files[@]}" "${COMOUTCYC}/"
+           fi
         elif [ "${MODELCORE}" == "UNSWAN" ]; then
            for i in {0..9}; do
-              mkdir -p ${COMOUTCYC}/PE000${i}/
-              cp -fv  ${RUNdir}/PE000${i}/${date_stamp}.${cycle}00* ${COMOUTCYC}/PE000${i}/
+              if [ -e ${RUNdir}/PE000${i}/${date_stamp}.${cycle}00 ]; then  
+                mkdir -p ${COMOUTCYC}/PE000${i}/
+                cp -fv  ${RUNdir}/PE000${i}/${date_stamp}.${cycle}00* ${COMOUTCYC}/PE000${i}/
+              fi 
            done
            # Additional copies for domains running on 48 cores
            if [ "${SITEID}" == "MHX" ] || [ "${SITEID}" == "CARX" ] || [ "${SITEID}" == "TBWX" ] \
@@ -522,27 +549,47 @@ cd ${DATA}/output/grib2/CG${CGNUM}
               || [ "${SITEID}" == "GUM" ] || [ "${SITEID}" == "JAX" ] || [ "${SITEID}" == "CHSX" ] \
               || [ "${SITEID}" == "ILMX" ] || [ "${SITEID}" == "PHIX" ] || [ "${SITEID}" == "GYX" ] \
               || [ "${SITEID}" == "TAEX" ] || [ "${SITEID}" == "MOBX" ] || [ "${SITEID}" == "HGXX" ] \
-              || [ "${SITEID}" == "HFO" ]
+              || [ "${SITEID}" == "HFO" ] || [ "${SITEID}" == "MTR" ] || [ "${SITEID}" == "EKA" ] \
+              || [ "${SITEID}" == "MFR" ] || [ "${SITEID}" == "PQR" ] || [ "${SITEID}" == "SEWX" ] \
+              || [ "${SITEID}" == "AJK" ] || [ "${SITEID}" == "AER" ] || [ "${SITEID}" == "AFG" ] \
+              || [ "${SITEID}" == "BRO" ] || [ "${SITEID}" == "CRP" ] || [ "${SITEID}" == "LCH" ] \
+              || [ "${SITEID}" == "LIX" ] || [ "${SITEID}" == "LWX" ]
            then
               for i in {10..47}; do
-                 mkdir -p ${COMOUTCYC}/PE00${i}/
-                 cp -fv  ${RUNdir}/PE00${i}/${date_stamp}.${cycle}00* ${COMOUTCYC}/PE00${i}/
+                 if [ -e "${RUNdir}/PE00${i}/${date_stamp}.${cycle}00" ]; then  
+                   mkdir -p ${COMOUTCYC}/PE00${i}/
+                   cp -fv  ${RUNdir}/PE00${i}/${date_stamp}.${cycle}00* ${COMOUTCYC}/PE00${i}/
+                 fi 
               done
            fi
            # Additional copies for domains running on 84 cores
            if [ "${SITEID}" == "OKX" ]
            then
               for i in {10..59}; do
-                 mkdir -p ${COMOUTCYC}/PE00${i}/
-                 cp -fv  ${RUNdir}/PE00${i}/${date_stamp}.${cycle}00* ${COMOUTCYC}/PE00${i}/
+		 if [ -e "${RUNdir}/PE00${i}/${date_stamp}.${cycle}00" ]; then      
+                   mkdir -p ${COMOUTCYC}/PE00${i}/
+                   cp -fv  ${RUNdir}/PE00${i}/${date_stamp}.${cycle}00* ${COMOUTCYC}/PE00${i}/
+                 fi 
+              done
+           fi
+	   
+	   if [ "${SITEID}" == "SEW" ] || [ "${SITEID}" == "LOX" ]
+           then
+              for i in {10..35}; do
+                 if [ -e "${RUNdir}/PE00${i}/${date_stamp}.${cycle}00" ]; then 
+                   mkdir -p ${COMOUTCYC}/PE00${i}/
+                   cp -fv  ${RUNdir}/PE00${i}/${date_stamp}.${cycle}00* ${COMOUTCYC}/PE00${i}/
+                 fi 
               done
            fi
            # Additional copies for domains running on 84 cores
            if [ "${SITEID}" == "ALU" ]
            then
               for i in {10..83}; do
-                 mkdir -p ${COMOUTCYC}/PE00${i}/
-                 cp -fv  ${RUNdir}/PE00${i}/${date_stamp}.${cycle}00* ${COMOUTCYC}/PE00${i}/
+                 if [ -e "${RUNdir}/PE00${i}/${date_stamp}.${cycle}00" ]; then 
+                   mkdir -p ${COMOUTCYC}/PE00${i}/
+                   cp -fv  ${RUNdir}/PE00${i}/${date_stamp}.${cycle}00* ${COMOUTCYC}/PE00${i}/
+                 fi 
               done
            fi
            # Additional copies for domains running on 96 cores
@@ -554,37 +601,51 @@ cd ${DATA}/output/grib2/CG${CGNUM}
               || [ "${SITEID}" == "CAR" ] || [ "${SITEID}" == "TAE" ]
            then
               for i in {10..95}; do
-                 mkdir -p ${COMOUTCYC}/PE00${i}/
-                 cp -fv  ${RUNdir}/PE00${i}/${date_stamp}.${cycle}00* ${COMOUTCYC}/PE00${i}/
+                 if [ -e "${RUNdir}/PE00${i}/${date_stamp}.${cycle}00" ]; then 
+                   mkdir -p ${COMOUTCYC}/PE00${i}/
+                   cp -fv  ${RUNdir}/PE00${i}/${date_stamp}.${cycle}00* ${COMOUTCYC}/PE00${i}/
+                 fi 
               done
            fi
            # Additional copies for domains running on 96 cores
            if [ "${SITEID}" == "HGX" ] || [ "${SITEID}" == "MOBX" ]
            then
               for i in {96..99}; do
-                 mkdir -p ${COMOUTCYC}/PE00${i}/
-                 cp -fv  ${RUNdir}/PE00${i}/${date_stamp}.${cycle}00* ${COMOUTCYC}/PE00${i}/
+                 if [ -e "${RUNdir}/PE00${i}/${date_stamp}.${cycle}00" ]; then 
+                   mkdir -p ${COMOUTCYC}/PE00${i}/
+                   cp -fv  ${RUNdir}/PE00${i}/${date_stamp}.${cycle}00* ${COMOUTCYC}/PE00${i}/
+                 fi 
               done
               for i in {100..119}; do
-                 mkdir -p ${COMOUTCYC}/PE0${i}/
-                 cp -fv  ${RUNdir}/PE0${i}/${date_stamp}.${cycle}00* ${COMOUTCYC}/PE0${i}/
+                 if [ -e "${RUNdir}/PE0${i}/${date_stamp}.${cycle}00" ]; then 
+                   mkdir -p ${COMOUTCYC}/PE0${i}/
+                   cp -fv  ${RUNdir}/PE0${i}/${date_stamp}.${cycle}00* ${COMOUTCYC}/PE0${i}/
+                 fi 
               done
            fi
            # Additional copies for domains running on 96 cores
            if [ "${SITEID}" == "MOB" ]
            then
               for i in {96..99}; do
-                 mkdir -p ${COMOUTCYC}/PE00${i}/
-                 cp -fv  ${RUNdir}/PE00${i}/${date_stamp}.${cycle}00* ${COMOUTCYC}/PE00${i}/
+                 if [ -e "${RUNdir}/PE00${i}/${date_stamp}.${cycle}00" ]; then 
+                   mkdir -p ${COMOUTCYC}/PE00${i}/
+                   cp -fv  ${RUNdir}/PE00${i}/${date_stamp}.${cycle}00* ${COMOUTCYC}/PE00${i}/
+                 fi 
               done
               for i in {100..143}; do
-                 mkdir -p ${COMOUTCYC}/PE0${i}/
-                 cp -fv  ${RUNdir}/PE0${i}/${date_stamp}.${cycle}00* ${COMOUTCYC}/PE0${i}/
+                 if [ -e "${RUNdir}/PE0${i}/${date_stamp}.${cycle}00" ]; then 
+                   mkdir -p ${COMOUTCYC}/PE0${i}/
+                   cp -fv  ${RUNdir}/PE0${i}/${date_stamp}.${cycle}00* ${COMOUTCYC}/PE0${i}/
+                 fi 
               done
            fi
         fi
-        cp -fv  ${RUNdir}/inputCG${CGNUM} ${COMOUTCYC}/
-        cp -fv  ${RUNdir}/${date_stamp}${cycle}.wnd ${COMOUTCYC}/
+        if [ -e "${RUNdir}/inputCG${CGNUM}" ]; then 
+          cp -fv  ${RUNdir}/inputCG${CGNUM} ${COMOUTCYC}/
+        fi
+        if [ -e "${RUNdir}/${date_stamp}${cycle}.wnd" ]; then 
+          cp -fv  ${RUNdir}/${date_stamp}${cycle}.wnd ${COMOUTCYC}/
+        fi
         if [ -e ${RUNdir}/${date_stamp}${cycle}_CG${CGNUM}.wlev ]; then
            cp -fv  ${RUNdir}/${date_stamp}${cycle}_CG${CGNUM}.wlev ${COMOUTCYC}/
         fi
@@ -599,12 +660,12 @@ cd ${DATA}/output/grib2/CG${CGNUM}
         cd ${INPUTdir}
         NewestWind=$(basename `ls -t ${INPUTdir}/NWPSWINDGRID_${siteid}* | head -1`)
         cp ${INPUTdir}/${NewestWind} ${COMOUTCYC}/
-        # b. ESTOFS water level fields (if available)
-        if [ -e ${INPUTdir}/estofs/estofs_waterlevel_start_time.txt ]; then
-           cd ${INPUTdir}/estofs
-           waterlevel_start_time=`cat ${INPUTdir}/estofs/estofs_waterlevel_start_time.txt`
-           tar -cf wave_estofs_waterlevel_${waterlevel_start_time}.tar *.txt wave_estofs_waterlevel_${waterlevel_start_time}*.dat
-           mv  ${INPUTdir}/estofs/wave_estofs_waterlevel_${waterlevel_start_time}.tar ${COMOUTCYC}/
+        # b. STOFS water level fields (if available)
+        if [ -e ${INPUTdir}/stofs/stofs_waterlevel_start_time.txt ]; then
+           cd ${INPUTdir}/stofs
+           waterlevel_start_time=`cat ${INPUTdir}/stofs/stofs_waterlevel_start_time.txt`
+           tar -cf wave_stofs_waterlevel_${waterlevel_start_time}.tar *.txt wave_stofs_waterlevel_${waterlevel_start_time}*.dat
+           mv  ${INPUTdir}/stofs/wave_stofs_waterlevel_${waterlevel_start_time}.tar ${COMOUTCYC}/
         fi
         # b. P-Surge water level fields (if available)
         if [ -e ${INPUTdir}/psurge/psurge_waterlevel_start_time.txt ]; then
@@ -623,40 +684,38 @@ cd ${DATA}/output/grib2/CG${CGNUM}
         fi
 
         if [ "${SENDDBN}" == "YES" ]; then
-            ${DBNROOT}/bin/dbn_alert MODEL NWPS_GRIB $job ${COMOUTCYC}/${grib2File}
+            ${DBNROOT}/bin/dbn_alert MODEL NWPS_GRIB $job ${COMOUTCYC}/${g2f}
         fi
      fi
 
 #Sending spec2d files at buoy locations to COMOUT
 cd ${DATA}/output/spectra/CG${CGNUM}
      yy=$(echo $yyyy | cut -c 3-4)
-     #spec2dFile="SPC2D.*.CG${CGNUM}.YY${yy}.MO${mon}.DD${dd}.HH${hh}"
      spec2dFile=$(ls SPC2D.*.CG${CGNUM}.YY${yy}.MO${mon}.DD${dd}.HH${hh} 2>/dev/null)
      if [ "${SENDCOM}" == "YES" ]; then
        mkdir -p "${COMOUTCYC}"
        for orig_file in ${spec2dFile}; do
          # Extract bouy ID
          suffix=$(echo "$orig_file" | cut -d '.' -f2)
-         new_spc2d="nwps.t${cycle}z.spc2d_${suffix}_CG${CGNUM}.${WFO}.txt"
+         new_spc2d="nwps.t${cycle}z.spc2d_${suffix}_cg${CGNUM}.${WFO}.txt"
 
          cp -fv "$orig_file" "${COMOUTCYC}/${new_spc2d}"
        done
      fi
 
-
-  # ----------------------------------------
-  # Send alerts to DBNet
-  # ----------------------------------------
-  if [ "${SENDDBN}" == "YES" ]; then
-    for file in ${spec2dFile}; do
-      suffix=$(echo "$file" | cut -d '.' -f2)
-      new_spc2d="nwps.t${cycle}z.spc2d_${suffix}_CG${CGNUM}.${WFO}.txt"
-      if [ -f "${COMOUTCYC}/${new_spc2d}" ]; then
-        echo "Sending ${new_spc2d} to DBNet"
-        $DBNROOT/bin/dbn_alert MODEL NWPS_ASCII_SPECTRA ${job} ${COMOUTCYC}/${new_spc2d}
-      fi
-    done
-  fi
+# ----------------------------------------
+# Send alerts to DBNet
+# ----------------------------------------
+if [ "${SENDDBN}" == "YES" ]; then
+  for file in ${spec2dFile}; do
+    suffix=$(echo "$file" | cut -d '.' -f2)
+    new_spc2d="nwps.t${cycle}z.spc2d_${suffix}_cg${CGNUM}.${WFO}.txt"
+    if [ -f "${COMOUTCYC}/${new_spc2d}" ]; then
+      echo "Sending ${new_spc2d} to DBNet"
+      $DBNROOT/bin/dbn_alert MODEL NWPS_ASCII_SPECTRA ${job} ${COMOUTCYC}/${new_spc2d}
+    fi
+  done
+fi
 
 export WEB="NO"
 echo " "  | tee -a $logfile
@@ -719,7 +778,12 @@ elif [ "${MODELCORE}" == "UNSWAN" ]
       || [ "${SITEID}" == "GUM" ] || [ "${SITEID}" == "JAX" ] || [ "${SITEID}" == "CHSX" ] \
       || [ "${SITEID}" == "ILMX" ] || [ "${SITEID}" == "PHIX" ] || [ "${SITEID}" == "GYX" ] \
       || [ "${SITEID}" == "TAEX" ] || [ "${SITEID}" == "MOBX" ] || [ "${SITEID}" == "HGXX" ] \
-      || [ "${SITEID}" == "HFO" ]
+      || [ "${SITEID}" == "HFO" ] \
+      || [ "${SITEID}" == "LOX" ] || [ "${SITEID}" == "MTR" ] || [ "${SITEID}" == "EKA" ] \
+      || [ "${SITEID}" == "MFR" ] || [ "${SITEID}" == "PQR" ] || [ "${SITEID}" == "SEWX" ] \
+      || [ "${SITEID}" == "AJK" ] || [ "${SITEID}" == "AER" ] || [ "${SITEID}" == "AFG" ] \
+      || [ "${SITEID}" == "BRO" ] || [ "${SITEID}" == "CRP" ] || [ "${SITEID}" == "LCH" ] \
+      || [ "${SITEID}" == "LIX" ] || [ "${SITEID}" == "LWX" ]
    then
       for i in {10..47}; do
          mkdir -p ${HOTdir}/PE00${i}
@@ -733,6 +797,17 @@ elif [ "${MODELCORE}" == "UNSWAN" ]
    if [ "${SITEID}" == "OKX" ]
    then
       for i in {10..59}; do
+         mkdir -p ${HOTdir}/PE00${i}
+         for hour in {0..48..3}; do 
+           mv -vf ${RUNdir}/PE00${i}/$(date -d "${hh}:${mm} ${yyyy}-${mon}-${dd} +${hour} hours" +"%Y%m%d.%H%M") \
+              ${HOTdir}/PE00${i}/ >> ${LOGdir}/hotstart.log 2>&1
+         done
+      done
+   fi
+   
+   if [ "${SITEID}" == "SEW" ] 
+   then
+      for i in {10..35}; do
          mkdir -p ${HOTdir}/PE00${i}
          for hour in {0..48..3}; do 
            mv -vf ${RUNdir}/PE00${i}/$(date -d "${hh}:${mm} ${yyyy}-${mon}-${dd} +${hour} hours" +"%Y%m%d.%H%M") \
@@ -1203,7 +1278,7 @@ source ${USHnwps}/calc_runtime.sh
 export err=$?; err_chk
 echo " " | tee -a $logfile
 
-date +%s > ${VARdir}/total_end_secs.txt
+echo "$(perl -e 'print time')" > "${VARdir}/total_end_secs.txt"
 START=$(cat ${VARdir}/total_start_secs.txt)
 FINISH=$(cat ${VARdir}/total_end_secs.txt)
 PROCNAME="NWPS package"

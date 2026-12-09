@@ -23,11 +23,12 @@ package Logs;
 
 use ConfigSwan;
 use Data::Dumper;
+use Time::HiRes qw(gettimeofday);
 our ($rlog,$elog,$blog);
 
 #for_WCOSS
 #codelogspm01
-my $NWPSdir = $ENV{'HOMEnwps'};
+my $HOMEnwps = $ENV{'HOMEnwps'};
 my $DATA = $ENV{'DATA'};
 my $ISPRODUCTION = $ENV{'ISPRODUCTION'};
 my $DEBUGGING = $ENV{'DEBUGGING'};
@@ -49,9 +50,9 @@ my $TMPdir = $ENV{'TMPdir'};
 if((${NWPSplatform} eq 'WCOSS') || (${NWPSplatform} eq 'DEVWCOSS')) {
     my $infoFile02 = "${RUNdir}/info_to_nwps_coremodel.txt";
     open IN, "<$infoFile02"  or die "Cannot open: $!";
-    our ($NWPSdir, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir);
+    our ($HOMEnwps, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir);
     our ($DATAdir, $LOGdir, $VARdir, $OUTPUTdir, $RUNdir, $TMPdir, $RUNLEN);
-    our ($NESTS, $RTOFS, $ESTOFS, $WEB, $PLOT, $MODELCORE, $LOGdir, $SITEID);
+    our ($NESTS, $RTOFS, $STOFS, $WEB, $PLOT, $MODELCORE, $LOGdir, $SITEID);
     our ($WNA, $WINDS, $INPUTdir, $ISPRODUCTIO, $DATAdir, $siteid, $GEN_NETCDF);
     our ($USERDELTAC);
     
@@ -60,7 +61,7 @@ if((${NWPSplatform} eq 'WCOSS') || (${NWPSplatform} eq 'DEVWCOSS')) {
 	$ndata+=1;
 	chomp($_);
 	if ($ndata ==1) {
-	    $NWPSdir=$_;
+	    $HOMEnwps=$_;
 	}
 	if ($ndata ==2) {
 	    $ISPRODUCTIO=$_;
@@ -114,7 +115,7 @@ if((${NWPSplatform} eq 'WCOSS') || (${NWPSplatform} eq 'DEVWCOSS')) {
 	    $RTOFS=$_;
 	}
 	if ($ndata ==19) {
-	    $ESTOFS=$_;
+	    $STOFS=$_;
 	}
 	if ($ndata ==20) {
 	    $WINDS=$_;
@@ -141,9 +142,9 @@ if((${NWPSplatform} eq 'WCOSS') || (${NWPSplatform} eq 'DEVWCOSS')) {
     }
     close IN;
 
-#print "$NWPSdir, $ISPRODUCTIO, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir\n";
+#print "$HOMEnwps, $ISPRODUCTIO, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir\n";
 #print "$DATAdir, $INPUTdir, $LOGdir, $VARdir, $OUTPUTdir, $RUNdir, $TMPdir, $RUNLEN, $WNA\n";
-#print "$NEST, $RTOFS, $ESTOFS, $WINDS, $WEB, $PLOT, $MODELCORE, $LOGdir, $SITEID, $DATAdir\n";
+#print "$NEST, $RTOFS, $STOFS, $WINDS, $WEB, $PLOT, $MODELCORE, $LOGdir, $SITEID, $DATAdir\n";
 #print "$GEN_NETCDF\n";
 #
 }
@@ -245,15 +246,19 @@ sub writefile {
 }
 
 sub time_stamp {
-    my ($d,$t,$us);
-    my $secs = `date +%s`;
-    my $usecs = `date +%6N`;
-    my ($sec,$min,$hour,$mday,$mon,$year,$wday,$yday,$wsdst) = localtime($secs);
+    # 1. Get epoch seconds and microseconds natively in one fast call
+    my ($secs, $usecs) = gettimeofday();
+
+    # 2. Break down the epoch seconds into date/time components
+    my ($sec, $min, $hour, $mday, $mon, $year) = localtime($secs);
     $year += 1900;
     $mon++;
-    $d = sprintf("%4d-%2.2d-%2.2d",$year,$mon,$mday);
-    $t = sprintf("%2.2d:%2.2d:%2.2d",$hour,$min,$sec);
-    $us = sprintf("%6.6d",$usecs);
+
+    # 3. Format into output strings
+    my $d  = sprintf("%4d-%02d-%02d", $year, $mon, $mday);
+    my $t  = sprintf("%02d:%02d:%02d", $hour, $min, $sec);
+    my $us = sprintf("%06d", $usecs);
+
     return "$d $t.$us";
 }
 

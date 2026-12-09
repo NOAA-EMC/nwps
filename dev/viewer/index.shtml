@@ -5,9 +5,9 @@
 
 <base href="/waves/nwps">
 
-<script src="https://www.weather.gov/source/nws/govshutdown.js" defer></script>
-<script type="text/javascript" src="/jQuery/jquery-3.6.1.min.js"></script>
-<script type="text/javascript" src="/jQuery/jquery-ui-1.13.2/jquery-ui.min.js"></script>
+<link rel="stylesheet" type="text/css" href="/jQuery/1.11/themes/smoothness/jquery-ui.css">
+<script type="text/javascript" src="/jQuery/1.11/jquery-1.11.1.min.js"></script>
+<script type="text/javascript" src="/jQuery/1.11/jquery-ui.min.js"></script>
 <script type="text/javascript" src="/nwps/js/dialog_ui.js"></script>
 
 <p class="reg">
@@ -33,16 +33,13 @@ border="0" width="500" height="272"></a>
 Access the NWPS Model Viewer<br>
 <img alt="NWPS interactive interface" src="/nwps/images/nwps_webgraph_esri.png" 
 border="0" width="500" height="249"><br clear="left"></a>
-<a href="/nwps/para/viewer.shtml">
-Access the development parallel here<br>
-<br clear="left"></a>
 </p>
 
 <p class="reg">
 NWPS is driven by forecaster-developed wind grids produced in AWIPS, 
 and wave boundary conditions from the operational 
 <a href='/waves/index2.shtml'>WAVEWATCH III</a> model. The nearshore wave model used is 
-<a href='http://www.swan.tudelft.nl'>SWAN</a>. 
+<a href='http://www.weather.gov/nwsexit.php?url=http://www.swan.tudelft.nl'>SWAN</a>. 
 Wave-current interaction is included using surface currents from the 
 Real-Time Ocean Forecast System (<a href='/global/index.shtml'>RTOFS-Global</a>). 
 Tides and storm surge are accounted for using the Extratropical Surge and Tide Operational Forecast System 
@@ -55,7 +52,7 @@ guidance is produced at 5 pilot WFOs.
 </p>
 
 <p class="std" style="font-size: larger" align="center">
-<a href="https://www.nco.ncep.noaa.gov/status/nwps/">
+<a href="http://www.nco.ncep.noaa.gov/pmb/spa/nwps/">
 Access the NWPS Model Status Page<br>
 <img alt="NWPS interactive interface" src="/nwps/images/nwps_model_status_text3.png" 
 border="0" width="500" height="249"><br clear="left"></a>
@@ -70,11 +67,11 @@ This tool displays experimental total water level and coastal
 change model guidance for select regions of the U.S. coastline using
 NWPS output and local beach characteristics (<i>Courtesy of 
 <a style="color: blue;"
-href="http://www.usgs.gov">
+href="http://www.weather.gov/nwsexit.php?url=http://www.usgs.gov">
 U.S. Geological Survey)</i></a>
 </p>
 
-<a href="http://coastal.er.usgs.gov/hurricanes/research/twlviewer/">
+<a href="http://www.weather.gov/nwsexit.php?url=http://coastal.er.usgs.gov/hurricanes/research/twlviewer/">
 <img src="/nwps/images/USGS_CoastalHazards_icon.png" border="0"
 width="500" height="220" alt="USGS Total Water Level and Coastal Change Forecast Viewer">
 </a>
@@ -311,4 +308,4 @@ border="0" width="250"></a>
 </td>
 </tr>
 </table>
-<!--endif -->-->
+<!--#endif -->-->

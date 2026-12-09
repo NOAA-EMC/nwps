@@ -32,14 +32,13 @@
 #PBS -l place=excl
 #PBS -l debug=true
 #PBS -V
-#PBS -o /lfs/h2/emc/ptmp/ali.salimi/com/nwps/v1.4.6/NWPS_%WFO%_wavetrack_cg1.o
-#PBS -e /lfs/h2/emc/ptmp/ali.salimi/com/nwps/v1.4.6/NWPS_%WFO%_wavetrack_cg1.o
+#PBS -o /lfs/h2/emc/ptmp/omd.wave/com/nwps/v1.5.0/NWPS_%WFO%_wavetrack_cg1.o
+#PBS -e /lfs/h2/emc/ptmp/omd.wave/com/nwps/v1.5.0/NWPS_%WFO%_wavetrack_cg1.o
 
 cd $PBS_O_WORKDIR
 
 # Setup and load modules
-export HOMEnwps=${NWPSdir}
-VERSION_FILE=${HOMEnwps}/versions/run.ver
+VERSION_FILE=${HOMEnwps}/versions/run_dev.ver
 if [ -f $VERSION_FILE ]; then
   . $VERSION_FILE
 else
@@ -62,8 +61,7 @@ module load cpe/${cpe_ver}
 module load proj/${proj_ver}
 module load geos/${geos_ver}
 module load libjpeg/${libjpeg_ver}
-module load python/${python_ver}
-module load iobuf/${iobuf_ver}
+module load ve/nwps/${ve_ver}
 module list
 
 export IOBUF_PARAMS="*:count=4:size=32M:prefetch=1:preflush=1"

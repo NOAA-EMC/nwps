@@ -1,0 +1,23 @@
+#!/bin/bash  
+# --------------------------------------------------------------------------- #
+#                                                                             #
+# nwps_val.cron : Script manages the running of the NWPS validation script    #
+#             ${workdir}/nwps_webgraph.sh                                     #
+#                                                                             #
+# Remarks   - Can be run interactively, or from LL.                           #
+#                                                                             #
+# Last Changed : 10-26-2015                                     October 2015  #
+# --------------------------------------------------------------------------- #
+#PBS -N nwps_ftp
+#PBS -j oe
+#PBS -S /bin/bash
+#PBS -q dev_transfer
+#PBS -A NWPS-DEV
+#PBS -l walltime=01:00:00
+#PBS -l select=1:ncpus=1
+#PBS -l debug=true
+#PBS -V
+#PBS -o /lfs/h2/emc/ptmp/omd.wave/com/nwps/v1.5.0/nwps_ftp_all.o
+#PBS -e /lfs/h2/emc/ptmp/omd.wave/com/nwps/v1.5.0/nwps_ftp_all.o
+
+${HOMEcron}/nwps_ftp_all_dev.sh > ${HOMEcron}/nwps_ftp_all_dev.log 2>&1

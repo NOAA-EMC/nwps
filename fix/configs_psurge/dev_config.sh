@@ -1,4 +1,5 @@
 #!/bin/bash
+set -xa
 # NWPS DEV configuration
 # Last Modified: 08/25/2011
 
@@ -15,8 +16,8 @@ then
 fi
 
 # Set database DIRs here
-export BATHYdb=${NWPSdir}/bathy_db
-export SHAPEFILEdb=${NWPSdir}/shapefile_db
+export BATHYdb=${HOMEnwps}/bathy_db
+export SHAPEFILEdb=${HOMEnwps}/shapefile_db
 
 # Set processing DIRs here
 export ARCHdir=${NWPSDEVDATA}/archive

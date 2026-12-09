@@ -36,7 +36,7 @@ fi
 # Check to see if our NWPS directory is set
 if [ "${USHnwps}" == "" ]
     then 
-    echo "ERROR - Your NWPSdir variable is not set"
+    echo "ERROR - Your HOMEnwps variable is not set"
     export err=1; err_chk
 fi
 
@@ -107,7 +107,7 @@ USERDELTAC="NO"
 if [ "${8}" != "" ]; then USERDELTAC=${8}; fi
 export USERDELTAC;
 
-# NOTE: The default variable is defined in master config $NWPSdir/etc/nwps_config.sh
+# NOTE: The default variable is defined in master config $HOMEnwps/etc/nwps_config.sh
 # NOTE: This must TRUE or FALSE to work with RunSwan.pm module
 if [ "${9}" != "" ];
 then
@@ -123,18 +123,18 @@ then
     WATERLEVELS=${10}
     WATERLEVELS=$(echo ${WATERLEVELS} | tr [:lower:] [:upper:])
     export WATERLEVELS
-    export ESTOFS="NO"
+    export STOFS="NO"
     export PSURGE="NO"
-    if [ "${WATERLEVELS}" == "ESTOFS" ]; then export ESTOFS="YES"; fi
+    if [ "${WATERLEVELS}" == "ESTOFS" ]; then export STOFS="YES"; fi
     if [ "${WATERLEVELS}" == "PSURGE" ]; then export PSURGE="YES"; fi
 fi
 
-## Added to support ESTOFS input
+## Added to support STOFS input
 #if [ "${10}" != "" ]
 #then
-#    ESTOFS=${10}
-#    ESTOFS=$(echo ${ESTOFS} | tr [:lower:] [:upper:])
-#    export ESTOFS
+#    STOFS=${10}
+#    STOFS=$(echo ${STOFS} | tr [:lower:] [:upper:])
+#    export STOFS
 #fi
 
 # Added to support model CORE specification
@@ -186,7 +186,7 @@ then
 	echo "====================================" | tee -a $logfile
 	echo "Forecaster wind file has arrived"     | tee -a $logfile 
 	echo -n ": "                                | tee -a $logfile
-	date "+%D  %H:%M:%S"                        | tee -a $logfile
+	echo "$($MDATE)"                            | tee -a $logfile
 	echo "====================================" | tee -a $logfile
 	rm -vf ${INPUTdir}/SWANflag                 | tee -a $logfile
     else
@@ -213,7 +213,7 @@ echo ": Cleaning and old process files ... " | tee -a $logfile
 if [ -e ${OUTPUTdir}/netCdf/not_completed ]; then rm -fv ${OUTPUTdir}/netCdf/not_completed; fi
 if [ -e ${OUTPUTdir}/netCdf/completed ]; then rm -fv ${OUTPUTdir}/netCdf/completed; fi
 rm -f ${VARdir}/*secs.txt &> /dev/null
-date +%s > ${VARdir}/total_start_secs.txt
+printf '%(%s)T\n' -1 > ${VARdir}/total_start_secs.txt
 
 if [ ! -e ${ARCHdir} ]; then mkdir -vp ${ARCHdir} | tee -a $logfile; fi
 if [ ! -e ${ARCHdir}/pen ]; then mkdir -vp ${ARCHdir}/pen | tee -a $logfile; fi
@@ -224,11 +224,11 @@ if [ ! -e ${INPUTdir}/ndbc ]; then mkdir -vp ${INPUTdir}/ndbc | tee -a $logfile;
 if [ ! -e ${INPUTdir}/wave ]; then mkdir -vp ${INPUTdir}/wave | tee -a $logfile; fi
 if [ ! -e ${INPUTdir}/wind ]; then mkdir -vp ${INPUTdir}/wind | tee -a $logfile; fi
 if [ ! -e ${INPUTdir}/rtofs ]; then mkdir -vp ${INPUTdir}/rtofs | tee -a $logfile; fi
-if [ ! -e ${INPUTdir}/estofs ]; then mkdir -vp ${INPUTdir}/estofs | tee -a $logfile; fi
+if [ ! -e ${INPUTdir}/stofs ]; then mkdir -vp ${INPUTdir}/stofs | tee -a $logfile; fi
 if [ ! -e ${INPUTdir}/gfswind ]; then mkdir -vp ${INPUTdir}/gfswind | tee -a $logfile; fi
 if [ ! -e ${INPUTdir}/hotstart ]; then mkdir -vp ${INPUTdir}/hotstart | tee -a $logfile; fi
 if [ ! -e ${LDMdir}/rtofs ]; then mkdir -vp ${LDMdir}/rtofs | tee -a $logfile; fi
-if [ ! -e ${LDMdir}/estofs ]; then mkdir -vp ${LDMdir}/estofs | tee -a $logfile; fi
+if [ ! -e ${LDMdir}/stofs ]; then mkdir -vp ${LDMdir}/stofs | tee -a $logfile; fi
 if [ ! -e ${LDMdir}/gfswind ]; then mkdir -vp ${LDMdir}/gfswind | tee -a $logfile; fi
 if [ ! -e ${OUTPUTdir}/grib2 ]; then mkdir -vp ${OUTPUTdir}/grib2 | tee -a $logfile; fi
 if [ ! -e ${OUTPUTdir}/grid ]; then mkdir -vp ${OUTPUTdir}/grid | tee -a $logfile; fi
@@ -259,7 +259,7 @@ cp -vfp ${DATA}/parm/templates/${siteid}/cdlHeader* ${OUTPUTdir}/grid/. | tee -a
 cp -vfp ${DATA}/parm/templates/${siteid}/ww3_systrk.inp ${RUNdir}/. | tee -a $logfile
 #
 #NOTE: Eventhough the user can choose to include boundary conditions from the
-#      domain file ({$NWPSdir}/fix/domains/FILE,  this can be overridden
+#      domain file ({$HOMEnwps}/fix/domains/FILE,  this can be overridden
 #      by the input information from the GUI.
 #
 #Following lines will delete the  BOUN SEG command lines in inputCG1
@@ -369,17 +369,17 @@ fi
 if [ "${RETROSPECTIVE}" == "FALSE" ]; then     #RETROSPECTIVE
 
 #====================================================================================
-# Initialize ESTOFS:
+# Initialize STOFS:
 echo " Initializing WATERLEVELS "
-echo "WATERLEVELS: ${WATERLEVELS},  ESTOFS: ${ESTOFS}" 
-if [ "${ESTOFS}" == "YES" ] 
+echo "WATERLEVELS: ${WATERLEVELS},  STOFS: ${STOFS}" 
+if [ "${STOFS}" == "YES" ] 
 then
-   echo "Setting up water levels from ESTOFS" | tee -a $logfile 
-   source ${USHnwps}/get_ncep_initfiles.sh ESTOFS
+   echo "Setting up water levels from STOFS" | tee -a $logfile 
+   source ${USHnwps}/get_ncep_initfiles.sh STOFS
    export err=$?; err_chk
 else
-   export ESTOFS="NO"
-   echo "ESTOFS Water Levels will NOT be used" | tee -a $logfile
+   export STOFS="NO"
+   echo "STOFS Water Levels will NOT be used" | tee -a $logfile
 fi
 #====================================================================================
 # Initialize RTOFS:
@@ -390,6 +390,11 @@ if [ "${RTOFS}" == "YES" ]
 then
    echo "Setting up Currents from RTOFS" | tee -a $logfile
    source ${USHnwps}/get_ncep_initfiles.sh RTOFS
+   export err=$?; err_chk
+elif [ "${RTOFS}" == "STOFSCUR" ] 
+then
+   echo "Setting up Currents from STOFS" | tee -a $logfile
+   source ${USHnwps}/get_ncep_initfiles.sh STOFSCUR
    export err=$?; err_chk
 else
    export RTOFS="NO"
@@ -406,24 +411,24 @@ then
    source ${USHnwps}/get_ncep_initfiles.sh PSURGE
    export err=$?; err_chk
     
-   #if [ -e ${RUNdir}/nopsurge ] && [ ! -e ${RUNdir}/noestofs ]
+   #if [ -e ${RUNdir}/nopsurge ] && [ ! -e ${RUNdir}/nostofs ]
    #then
-   #   export WATERLEVELS="ESTOFS"
-   #   export ESTOFS="YES"
+   #   export WATERLEVELS="STOFS"
+   #   export STOFS="YES"
    #   export PSURGE="NO"
-   #   echo " Initializing WATERLEVELS from ESTOFS"
-   #   echo "WATERLEVELS: ${WATERLEVELS},  ESTOFS: ${ESTOFS}" 
-      echo "Setting up Waterlevels from ESTOFS to be added after Psurge" | tee -a $logfile 
-      ${USHnwps}/get_ncep_initfiles.sh ESTOFS 
+   #   echo " Initializing WATERLEVELS from STOFS"
+   #   echo "WATERLEVELS: ${WATERLEVELS},  STOFS: ${STOFS}" 
+      echo "Setting up Waterlevels from STOFS to be added after Psurge" | tee -a $logfile 
+      ${USHnwps}/get_ncep_initfiles.sh STOFS 
    #fi
    # To complete the 102 hrs run including water levels it is necessary to add
-   #estofswater levels, for Psurge covers only 78 hrs.
+   #stofswater levels, for Psurge covers only 78 hrs.
 
-   if [ "${ESTOFS}" == "YES" ] && [ ! -e ${RUNdir}/noestofs ]
+   if [ "${STOFS}" == "YES" ] && [ ! -e ${RUNdir}/nostofs ]
       then
-      echo "PSURGE data not found. Initializing WATERLEVELS from ESTOFS instead"
-      echo "WATERLEVELS: ${WATERLEVELS},  ESTOFS: ${ESTOFS}"
-      source ${USHnwps}/get_ncep_initfiles.sh ESTOFS
+      echo "PSURGE data not found. Initializing WATERLEVELS from STOFS instead"
+      echo "WATERLEVELS: ${WATERLEVELS},  STOFS: ${STOFS}"
+      source ${USHnwps}/get_ncep_initfiles.sh STOFS
       export err=$?; err_chk
    fi
 else
@@ -549,7 +554,7 @@ if [ "${HOTSTART}" == "FALSE" ]; then rm -f ${INPUTdir}/hotstart/*; fi
 #Write parameters to a file
 cat /dev/null > ${RUNdir}/info_to_nwps_coremodel.txt
 # Setup our NWPS env
-echo "$NWPSdir" >> ${RUNdir}/info_to_nwps_coremodel.txt
+echo "$HOMEnwps" >> ${RUNdir}/info_to_nwps_coremodel.txt
 echo "$ISPRODUCTION" >> ${RUNdir}/info_to_nwps_coremodel.txt
 echo "$DEBUGGING" >> ${RUNdir}/info_to_nwps_coremodel.txt
 echo "$DEBUG_LEVEL" >> ${RUNdir}/info_to_nwps_coremodel.txt
@@ -569,7 +574,7 @@ echo "$RUNLEN" >> ${RUNdir}/info_to_nwps_coremodel.txt
 echo "$WNA" >> ${RUNdir}/info_to_nwps_coremodel.txt
 echo "$NESTS" >> ${RUNdir}/info_to_nwps_coremodel.txt
 echo "$RTOFS" >> ${RUNdir}/info_to_nwps_coremodel.txt
-echo "$ESTOFS" >> ${RUNdir}/info_to_nwps_coremodel.txt
+echo "$STOFS" >> ${RUNdir}/info_to_nwps_coremodel.txt
 echo "$WINDS" >> ${RUNdir}/info_to_nwps_coremodel.txt
 echo "$WEB" >> ${RUNdir}/info_to_nwps_coremodel.txt
 echo "$PLOT" >> ${RUNdir}/info_to_nwps_coremodel.txt
@@ -579,11 +584,11 @@ echo "$GEN_NETCDF" >> ${RUNdir}/info_to_nwps_coremodel.txt
 echo "$USERDELTAC" >> ${RUNdir}/info_to_nwps_coremodel.txt
 ################################################################### 
 echo "SWAN Run Started: "                           | tee -a $logfile
-date -u                                             | tee -a $logfile
+echo "$($MDATE) "                                   | tee -a $logfile
 echo "WNA: $WNA" | tee -a $logfile
 if [ "${DEBUGGING}" == "TRUE" ]
 then
-    echo "perl -w ${USHnwps}/nwps_preproc.pl" | tee -a $logfile    
+    echo "perl -w ${USHnwps}/nwps_preproc.pl" | tee -a $logfile
     perl -w ${USHnwps}/nwps_preproc.pl | tee -a $logfile
     export err=$?; err_chk
 else

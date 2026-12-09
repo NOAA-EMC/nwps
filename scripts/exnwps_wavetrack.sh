@@ -25,16 +25,13 @@
 ###############################################################################
 # --------------------------------------------------------------------------- #
 
-  # Use LOUD variable to turn on/off trace.  Defaults to YES (on).
-  #export LOUD=${LOUD:-YES}; [[ $LOUD = yes ]] && export LOUD=YES
-
   echo ' '
   echo '                      ******************************'
   echo '                      ****** NWPSYSTEM SCRIPT ******'
   echo '                      ******************************'
   echo ' '
-  echo "Starting at : `date`"
-  #[[ "$LOUD" = YES ]] && set -x
+  echo "Starting at : $($MDATE)"
+  set -x
 
 source ${USHnwps}/nwps_config.sh
 export err=$?; err_chk

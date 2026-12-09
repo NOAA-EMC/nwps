@@ -22,9 +22,6 @@ set -xa
 # into CG0, CG1 to CGn grib2 files
 #
 # ----------------------------------------------------------- 
-
-
-
 # Setup our NWPS environment                                                    
 if [ "${USHnwps}" == "" ]
     then 
@@ -44,8 +41,6 @@ echo "prdgen_cgn .sh HAS BEGUN "
 echo "COARSE OR NESTED GRID(S): ${N}"
 
 echo "Starting NWPS PRODUCTS SCRIPT" | tee -a ${LOGdir}/prdgen_cgn.log 
-
-PARMwmo=${PARMnwps}/wmo_headers
 
 # Here some variables are defined if the run is for CG0 to CG5
 # For CG0 (the output of wave tracking) we need the number of wave systems
@@ -109,14 +104,14 @@ YMDH=${PDY}
   echo '                         ****************************'
   echo '                         *** NWPS PRODUCTS SCRIPT ***'
   echo '                         ****************************'
-  echo "                                       $date $cycle"
+  echo "                                       $date "
   echo ' '
-  echo "Starting at : `date`"
+  echo "Starting at : $($MDATE)"
   echo ' '
   echo "   AWIPS grib fields : $awipsgrib"
   echo "   Wave  Grids       : $grids"
   echo ' '
-  [[ "$LOUD" = YES ]] && set -x
+  set -x
 
 # --------------------------------------------------------------------------- #
 # 1.  Get necessary files
@@ -125,7 +120,7 @@ YMDH=${PDY}
   echo ' '
   echo 'Preparing input files :'
   echo '-----------------------'
-  [[ "$LOUD" = YES ]] && set -x
+  set -x
 
 # 1.a Grib file (AWIPS and FAX charts)
 
@@ -141,7 +136,7 @@ YMDH=${PDY}
       then
         set +x
         echo "   Copying grib2 from ${GRIB2dir}/${grdID}/"
-        [[ "$LOUD" = YES ]] && set -x
+        set -x
         cd ${GRIB2dir}/${grdID}
         #subfix="*${grdID}*grib2"
         #file=`ls ${subfix}`
@@ -159,7 +154,7 @@ YMDH=${PDY}
            yyyy=$(cat year)
            mon=$(cat mon)
            dd=$(cat day)
-           file="${WFO}_${NET}_${grdID}_Trkng_${yyyy}${mon}${dd}_${cycle}00.grib2"
+           file="${NET}.t${cycle}z.cg0_trkng.${WFO}.grib2"
         else 
            #cycle=${file:22:2}
            grep "^INPGRID WIND" ${RUNdir}/input${grdID} > blah1
@@ -171,7 +166,7 @@ YMDH=${PDY}
            yyyy=$(cat year)
            mon=$(cat mon)
            dd=$(cat day)
-           file="${WFO}_${NET}_${grdID}_${yyyy}${mon}${dd}_${cycle}00.grib2"
+           file="${NET}.t${cycle}z.${grdID}.${WFO}.grib2"
         fi
         cp ${GRIB2dir}/${grdID}/$file ${RUNdir}/gribfile.$grdID
         export err=$?; err_chk
@@ -181,7 +176,7 @@ YMDH=${PDY}
       then
         set +x
         echo "   gribfile.$grdID exists."
-        [[ "$LOUD" = YES ]] && set -x
+        set -x
       else
         echo "FATAL ERROR: NO GRIB FILE FOR GRID $grdID"  | tee -a ${LOGdir}/prdgen_cgn.log 
         msg="FATAL ERROR: NO GRIB FILE FOR GRID $grdID"
@@ -195,7 +190,7 @@ YMDH=${PDY}
         echo '**************************** '
         echo ' '
         exit
-        [[ "$LOUD" = YES ]] && set -x
+        set -x
         echo "$siteid $grdID prdgen_cgn  : GRIB file missing."| tee -a ${LOGdir}/prdgen_cgn.log 
         awipsgrib='no'
         export err=1; err_chk
@@ -265,7 +260,6 @@ YMDH=${PDY}
     do
       cx=$(( $cx + 1 ))
       grdID="CG${cx}"
-
       echo '------------------------------'
       echo "AWIPS headers to GRIB file: ${grdID} "
       echo '------------------------------'
@@ -323,21 +317,21 @@ YMDH=${PDY}
 
 # 2.a.7 Get the AWIPS grib bulletin out ...
       echo "   Get awips GRIB bulletins out ..."
-
+      grdid="${grdID,,}"
       if [ "$SENDCOM" = 'YES' ]
       then
         set +x
         echo "      Saving AWIPSGRIB as grib2.$cycle.awipsnwps_${siteid}_${grdID}"
         echo "          in $COMOUTwmo"
-        [[ "$LOUD" = YES ]] && set -x
-        cp AWIPSGRIB $COMOUTwmo/grib2.$cycle.awipsnwps_${siteid}_${grdID}
+        set -x
+        cp AWIPSGRIB $COMOUTwmo/grib2.$cycle.awipsnwps_${siteid}_${grdid}
         export err=$?; err_chk
       fi
 
       if [ "$SENDDBN" = 'YES' ]
       then
-        echo "      Sending grib2.$cycle.awipsnwps_${siteid}_${grdID} to DBNET."
-        $DBNROOT/bin/dbn_alert GRIB_LOW $NET $job $COMOUTwmo/grib2.$cycle.awipsnwps_${siteid}_${grdID}
+        echo "      Sending grib2.$cycle.awipsnwps_${siteid}_${grdid} to DBNET."
+        $DBNROOT/bin/dbn_alert GRIB_LOW $NET $job $COMOUTwmo/grib2.$cycle.awipsnwps_${siteid}_${grdid}
       fi
 
       ##rm -f "tocgrib2_${grdID}.out"
@@ -349,7 +343,7 @@ YMDH=${PDY}
 # --------------------------------------------------------------------------- #
 # 5.  Clean up
 
-  set +x; [[ "$LOUD" = YES ]] && set -v
+  set +x;  set -v
   rm -f gribfile gribindex.* awipsgrb.*
   set +v
 
@@ -359,14 +353,14 @@ YMDH=${PDY}
   set +x
   echo ' '
   echo ' '
-  echo "Ending at : `date`"
+  echo "Ending at : $($MDATE)"
   echo ' '
   echo '                *** End of NWPS product generation ***'
   echo ' '
-  [[ "$LOUD" = YES ]] && set -x
+  set -x
 
 echo "$job completed normally" | tee -a ${LOGdir}/prdgen_cgn.log 
 
-date -u | tee -a ${LOGdir}/prdgen_cgn.log 
+echo "$($MDATE)" | tee -a "${LOGdir}/prdgen_cgn.log"
 exit 0
 # End of NWPS product generation script -------------------------------------- #

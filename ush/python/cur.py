@@ -24,9 +24,9 @@ TEND = int(sys.argv[2])
 print('TSTART = '+str(TSTART))
 print('TEND = '+str(TEND))
 
-#NWPSdir ='/scratch4/NCEPDEV/marine/Ali.Salimi/Hera_Data/NWPS/featureV_1.5'
-NWPSdir = os.environ['NWPSdir']
-cartopy.config['pre_existing_data_dir'] = NWPSdir+'/lib/cartopy'
+#HOMEnwps ='/scratch4/NCEPDEV/marine/Ali.Salimi/Hera_Data/NWPS/featureV_1.5'
+HOMEnwps = os.environ['HOMEnwps']
+cartopy.config['pre_existing_data_dir'] = HOMEnwps+'/lib/cartopy'
 print('Reading cartopy shapefiles from:')
 print(cartopy.config['pre_existing_data_dir'])
 
@@ -158,7 +158,7 @@ for tstep in range(TSTART, (int(TEND)+1)):
    data=np.loadtxt(grib2dump,delimiter=',',comments='l') 
    for lat in range(0, nlat):
       for lon in range(0, nlon):
-         par[lat,lon] = data[nlon*lat+lon,2:3]
+         par[lat,lon] = data[nlon*lat+lon,2]
    par[np.where(par==excpt)] = 0.
 
    # Convert units to knots
@@ -172,7 +172,7 @@ for tstep in range(TSTART, (int(TEND)+1)):
    data=np.loadtxt(grib2dump,delimiter=',',comments='l') 
    for lat in range(0, nlat):
       for lon in range(0, nlon):
-         par2[lat,lon] = data[nlon*lat+lon,2:3]
+         par2[lat,lon] = data[nlon*lat+lon,2]
 
    u=np.cos(3.1416/180*(270-par2))
    v=np.sin(3.1416/180*(270-par2))

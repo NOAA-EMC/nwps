@@ -241,7 +241,7 @@
         latitude: 32.868
       });
 
-      var pointLJPC1 = new Point({
+      var pointljpc1 = new Point({
         longitude: -117.257,
         latitude: 32.867
       });
@@ -590,7 +590,7 @@
         latitude: 39.152
       });
 
-      var pointTPLM2 = new Point({
+      var pointtplm2 = new Point({
         longitude: -76.436,
         latitude: 38.899
       });
@@ -781,10 +781,10 @@
         geometry: point6,
         symbol: markerSymbol,
         popupTemplate: { // autocasts as new PopupTemplate()
-          title: "Buoy FFIA2",
+          title: "Buoy ffia2",
           content: [{
             type: "text",
-            text: "<p>57.272 -133.630</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_ajk_FFIA2_ts.png target=_blank>Forecast</a>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp<a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_ajk_FFIA2_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/ajk/nwps/CG0/Hansonplot_FFIA2.png target=_blank>Gerling-Hanson Plot</p>",
+            text: "<p>57.272 -133.630</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_ajk_ffia2_ts.png target=_blank>Forecast</a>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp<a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_ajk_ffia2_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/ajk/nwps/CG0/Hansonplot_ffia2.png target=_blank>Gerling-Hanson Plot</p>",
           }]
         }
       });
@@ -817,10 +817,10 @@
         geometry: point9,
         symbol: markerSymbol,
         popupTemplate: { // autocasts as new PopupTemplate()
-          title: "Buoy VCVA2",
+          title: "Buoy vcva2",
           content: [{
             type: "text",
-            text: "<p>57.125 -170.285</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_alu_VCVA2_ts.png target=_blank>Forecast</a>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp<a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_alu_VCVA2_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/alu/nwps/CG0/Hansonplot_VCVA2.png target=_blank>Gerling-Hanson Plot</p>",
+            text: "<p>57.125 -170.285</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_alu_vcva2_ts.png target=_blank>Forecast</a>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp<a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_alu_vcva2_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/alu/nwps/CG0/Hansonplot_vcva2.png target=_blank>Gerling-Hanson Plot</p>",
           }]
         }
       });
@@ -961,10 +961,10 @@
         geometry: point21,
         symbol: markerSymbol,
         popupTemplate: { // autocasts as new PopupTemplate()
-          title: "Buoy APRP7",
+          title: "Buoy aprp7",
           content: [{
             type: "text",
-            text: "<p>13.444 144.657</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_gum_APRP7_ts.png target=_blank>Forecast</a>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp<a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_gum_APRP7_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/gum/nwps/CG0/Hansonplot_APRP7.png target=_blank>Gerling-Hanson Plot</p>",
+            text: "<p>13.444 144.657</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_gum_aprp7_ts.png target=_blank>Forecast</a>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp<a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_gum_aprp7_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/gum/nwps/CG0/Hansonplot_aprp7.png target=_blank>Gerling-Hanson Plot</p>",
           }]
         }
       });
@@ -997,10 +997,10 @@
         geometry: point24,
         symbol: markerSymbol,
         popupTemplate: { // autocasts as new PopupTemplate()
-          title: "Buoy Isaac",
+          title: "Buoy isaac",
           content: [{
             type: "text",
-            text: "<p>19.410 -154.730</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_hfo_Isaac_ts.png target=_blank>Forecast</a>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp<a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_hfo_Isaac_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/hfo/nwps/CG0/Hansonplot_Isaac.png target=_blank>Gerling-Hanson Plot</p>",
+            text: "<p>19.410 -154.730</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_hfo_isaac_ts.png target=_blank>Forecast</a>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp<a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_hfo_isaac_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/hfo/nwps/CG0/Hansonplot_isaac.png target=_blank>Gerling-Hanson Plot</p>",
           }]
         }
       });
@@ -1009,10 +1009,10 @@
         geometry: point25,
         symbol: markerSymbol,
         popupTemplate: { // autocasts as new PopupTemplate()
-          title: "Buoy Kona",
+          title: "Buoy kona",
           content: [{
             type: "text",
-            text: "<p>19.650 -156.180</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_hfo_Kona_ts.png target=_blank>Forecast</a>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp<a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_hfo_Kona_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/hfo/nwps/CG0/Hansonplot_Kona.png target=_blank>Gerling-Hanson Plot</p>",
+            text: "<p>19.650 -156.180</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_hfo_kona_ts.png target=_blank>Forecast</a>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp<a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_hfo_kona_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/hfo/nwps/CG0/Hansonplot_kona.png target=_blank>Gerling-Hanson Plot</p>",
           }]
         }
       });
@@ -1221,14 +1221,14 @@
         }
       });
 
-      var pointGraphicLJPC1 = new Graphic({
-        geometry: pointLJPC1,
+      var pointGraphicljpc1 = new Graphic({
+        geometry: pointljpc1,
         symbol: markerSymbol,
         popupTemplate: { // autocasts as new PopupTemplate()
-          title: "Buoy LJPC1",
+          title: "Buoy ljpc1",
           content: [{
             type: "text",
-            text: "<p>32.867 -117.257</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_sgx_LJPC1_ts.png target=_blank>Forecast</a>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp<a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_sgx_LJPC1_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/sgx/nwps/CG0/Hansonplot_LJPC1.png target=_blank>Gerling-Hanson Plot</p>",
+            text: "<p>32.867 -117.257</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_sgx_ljpc1_ts.png target=_blank>Forecast</a>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp<a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_sgx_ljpc1_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/sgx/nwps/CG0/Hansonplot_ljpc1.png target=_blank>Gerling-Hanson Plot</p>",
           }]
         }
       });
@@ -2033,14 +2033,14 @@
         }
       });
 
-      var pointGraphicTPLM2 = new Graphic({
-        geometry: pointTPLM2,
+      var pointGraphictplm2 = new Graphic({
+        geometry: pointtplm2,
         symbol: markerSymbol,
         popupTemplate: { // autocasts as new PopupTemplate()
-          title: "Buoy TPLM2",
+          title: "Buoy tplm2",
           content: [{
             type: "text",
-            text: "<p>38.899 -76.436</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_lwx_TPLM2_ts.png target=_blank>Forecast</a>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp<a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_lwx_TPLM2_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/lwx/nwps/CG0/Hansonplot_TPLM2.png target=_blank>Gerling-Hanson Plot</p>",
+            text: "<p>38.899 -76.436</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_lwx_tplm2_ts.png target=_blank>Forecast</a>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp<a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_lwx_tplm2_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/lwx/nwps/CG0/Hansonplot_tplm2.png target=_blank>Gerling-Hanson Plot</p>",
           }]
         }
       });
@@ -3160,7 +3160,7 @@
                              pointGraphic29,pointGraphic30,pointGraphic31,pointGraphic32,pointGraphic33,pointGraphic34, 
 
                              pointGraphic46086,pointGraphic46224,pointGraphic46232,pointGraphic46231,pointGraphic46258,pointGraphic46225,
-                             pointGraphic46242,pointGraphic46254,pointGraphicLJPC1,
+                             pointGraphic46242,pointGraphic46254,pointGraphicljpc1,
 
                              pointGraphic46028,pointGraphic46219,pointGraphic46069,pointGraphic46221,pointGraphic46222,pointGraphic46253,
                              pointGraphic46256,pointGraphic46011,pointGraphic46053,pointGraphic46054,pointGraphic46025,pointGraphic46218,
@@ -3181,7 +3181,7 @@
                              pointGraphic42036,pointGraphic42023,pointGraphic41114,pointGraphic41009,pointGraphic41113,pointGraphic41112,
                              pointGraphic41115,pointGraphic41053,pointGraphic42085,pointGraphic41008,pointGraphic41029,pointGraphic41033,
                              pointGraphic41004,pointGraphic41013,pointGraphic41025,pointGraphic44095,pointGraphic44100,pointGraphic44056,
-                             pointGraphic41159,pointGraphic44014,pointGraphic44093,pointGraphic44096,pointGraphic44043,pointGraphicTPLM2,
+                             pointGraphic41159,pointGraphic44014,pointGraphic44093,pointGraphic44096,pointGraphic44043,pointGraphictplm2,
                              pointGraphic44062,pointGraphic44042,pointGraphic44058,pointGraphic44009,pointGraphic44091,pointGraphic44065,
                              pointGraphic44094,pointGraphic44025,pointGraphic44040,pointGraphic44039,pointGraphic44060,pointGraphic44069,
                              pointGraphic44017,pointGraphic44020,pointGraphic44018,pointGraphic44013,pointGraphic44098,pointGraphic44029,

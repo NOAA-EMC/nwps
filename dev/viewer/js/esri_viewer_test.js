@@ -38,7 +38,7 @@
     ) {
 
       var map = new Map({
-        basemap: "satellite"
+        basemap: "hybrid"
       });
 
       var view = new MapView({
@@ -48,8 +48,7 @@
         zoom: 3
       });
 
-
-     view.constraints = {
+      view.constraints = {
         rotationEnabled: false  // Disables map rotation
       };
 
@@ -258,7 +257,7 @@
         "44096|37.023|-75.810|Buoy 44096|AKQ|none",
 
         "44043|39.152|-76.391|Buoy 44043|LWX|none",
-        "TPLM2|38.899|-76.436|Buoy TPLM2|LWX|none",
+        "tplm2|38.899|-76.436|Buoy tplm2|LWX|none",
         "44062|38.556|-76.415|Buoy 44062|LWX|none",
         "44042|38.033|-76.336|Buoy 44042|LWX|none",
         "44058|37.551|-76.257|Buoy 44058|LWX|none",
@@ -346,7 +345,7 @@
         "46225|32.930|-117.392|Buoy 46225|SGX|none",
         "46242|33.220|-117.439|Buoy 46242|SGX|none",
         "46254|32.868|-117.267|Buoy 46254|SGX|none",
-        "LJPC1|32.867|-117.257|Buoy LJPC1|SGX|none",
+        "ljpc1|32.867|-117.257|Buoy ljpc1|SGX|none",
 
         "51208|22.300|-159.570|Buoy 51208|HFO|none",
         "51207|21.477|-157.752|Buoy 51207|HFO|none",
@@ -357,12 +356,12 @@
         "51202|21.414|-157.679|Buoy 51202|HFO|none",
         "51201|21.669|-158.120|Buoy 51201|HFO|none",
         "51003|19.289|-160.569|Buoy 51003|HFO|none",
-        "Kona|19.650|-156.180|Buoy Kona|HFO|none",
-        "Isaac|19.410|-154.730|Buoy Isaac|HFO|none",
+        "kona|19.650|-156.180|Buoy kona|HFO|none",
+        "isaac|19.410|-154.730|Buoy isaac|HFO|none",
 
         "52200|13.354|144.788|Buoy 52200|GUM|none",
         "52211|15.267|145.662|Buoy 52211|GUM|none",
-        "APRP7|13.444|144.657|Buoy APRP7|GUM|none",
+        "aprp7|13.444|144.657|Buoy aprp7|GUM|none",
 
         "46001|56.304|-147.920|Buoy 46001|AER|none",
         "46080|57.939|-149.960|Buoy 46080|AER|none",
@@ -377,11 +376,11 @@
         //"46066|52.785|-155.047|Buoy 46066|ALU",
         "46075|53.911|-160.806|Buoy 46075|ALU|none",
         "46073|55.031|-172.001|Buoy 46073|ALU|none",
-        //"VCVA2|57.125|-170.285|Buoy VCVA2|ALU",
+        //"vcva2|57.125|-170.285|Buoy vcva2|ALU",
 
         "46085|55.868|-142.494|Buoy 46085|AJK|none",
         "46083|58.300|-137.997|Buoy 46083|AJK|none",
-        "FFIA2|57.272|-133.630|Buoy FFIA2|AJK|none",
+        "ffia2|57.272|-133.630|Buoy ffia2|AJK|none",
 
         "48114|65.011|-169.454|Buoy 48114|AFG|none",
         "48012|70.025|-166.071|Buoy 48012|AFG|none",

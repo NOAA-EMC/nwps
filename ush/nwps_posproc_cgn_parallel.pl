@@ -60,7 +60,7 @@ our $path=PATH;
 #               Environment Variables                #
 ######################################################
 # Setup our NWPS env
-my $NWPSdir = $ENV{'HOMEnwps'};
+my $HOMEnwps = $ENV{'HOMEnwps'};
 my $ISPRODUCTION = $ENV{'ISPRODUCTION'};
 my $DEBUGGING = $ENV{'DEBUGGING'};
 my $DEBUG_LEVEL = $ENV{'DEBUG_LEVEL'};
@@ -82,7 +82,7 @@ my $RUNLEN = $ENV{'RUNLEN'};
 my $WNA = $ENV{'WNA'};
 my $NESTS = $ENV{'NESTS'};
 my $RTOFS = $ENV{'RTOFS'};
-my $ESTOFS = $ENV{'ESTOFS'};
+my $STOFS = $ENV{'STOFS'};
 my $WINDS = $ENV{'WINDS'};
 my $WEB = $ENV{'WEB'};
 my $PLOT = $ENV{'PLOT'};
@@ -99,9 +99,9 @@ print " RUNdir: ${RUNdir}\n";
 print " CGNUMPLOT: ${CGNUMPLOT} \n";
 my $infoFile02 = "${RUNdir}/info_to_nwps_coremodel.txt";
 open IN, "<$infoFile02"  or die "Cannot open: $!";
-  our ($NWPSdir, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir);
+  our ($HOMEnwps, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir);
   our ($DATAdir, $LOGdir, $VARdir, $OUTPUTdir, $RUNdir, $TMPdir, $RUNLEN);
-  our ($NESTS, $RTOFS, $ESTOFS, $WEB, $PLOT, $MODELCORE, $LOGdir, $SITEID);
+  our ($NESTS, $RTOFS, $STOFS, $WEB, $PLOT, $MODELCORE, $LOGdir, $SITEID);
   our ($WNA, $WINDS, $INPUTdir, $ISPRODUCTIO, $DATAdir, $siteid, $GEN_NETCDF);
   our ($USERDELTAC);
 
@@ -110,7 +110,7 @@ while (<IN>) {
    $ndata+=1;
    chomp($_);
    if ($ndata ==1) {
-    $NWPSdir=$_;
+    $HOMEnwps=$_;
    }
    if ($ndata ==2) {
      $ISPRODUCTIO=$_;
@@ -164,7 +164,7 @@ while (<IN>) {
      $RTOFS=$_;
    }
    if ($ndata ==19) {
-     $ESTOFS=$_;
+     $STOFS=$_;
    }
    if ($ndata ==20) {
      $WINDS=$_;
@@ -191,16 +191,16 @@ while (<IN>) {
 }
 close IN;
 
-#print "$NWPSdir, $ISPRODUCTIO, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir\n";
+#print "$HOMEnwps, $ISPRODUCTIO, $DEBUGGING, $DEBUG_LEVEL, $BATHYdb, $SHAPEFILEdb, $ARCHdir\n";
 #print "$DATAdir, $INPUTdir, $LOGdir, $VARdir, $OUTPUTdir, $RUNdir, $TMPdir, $RUNLEN, $WNA\n";
-#print "$NEST, $RTOFS, $ESTOFS, $WINDS, $WEB, $PLOT, $MODELCORE, $LOGdir, $SITEID, $DATAdir\n";
+#print "$NEST, $RTOFS, $STOFS, $WINDS, $WEB, $PLOT, $MODELCORE, $LOGdir, $SITEID, $DATAdir\n";
 #print "$GEN_NETCDF\n";
 #
 Logs::initialize(); 
 Logs::run("BEGIN RUN");
 
 if ($DEBUGGING eq "TRUE") {
-    Logs::run("NWPSdir: $NWPSdir");
+    Logs::run("HOMEnwps: $HOMEnwps");
     Logs::run("DEBUGGING: $DEBUGGING");
     Logs::run("DEBUG_LEVEL: $DEBUG_LEVEL");
     Logs::run("ISPRODUCTION: $ISPRODUCTION");
@@ -208,7 +208,7 @@ if ($DEBUGGING eq "TRUE") {
     Logs::run("WNA: $WNA");
     Logs::run("NESTS: $NESTS");
     Logs::run("RTOFS: $RTOFS");
-    Logs::run("ESTOFS: $ESTOFS");
+    Logs::run("STOFS: $STOFS");
     Logs::run("WINDS: $WINDS");
     Logs::run("WEB: $WEB");
 }
@@ -236,9 +236,31 @@ my $i=${CGNUMPLOT}-$less;
     %CG = %{$CG};
 # scratch next three lines for WCOSS_main
     if (defined($CG{GRAPHICOUTPUTDIRECTORY})) {
-	Logs::run("Graphic post-processing for CG".$CG{CGNUM});
-	&graphicOutputProcessing(%CG);
-    }  #delete for wcoss
+        Logs::run("Graphic post-processing for CG".$CG{CGNUM});
+        &graphicOutputProcessing(%CG);
+# 2. Verify the output was actually created
+        my $grib2_path = "${OUTPUTdir}/grib2/CG$CG{CGNUM}";
+
+        if (opendir(my $dh, $grib2_path)) {
+            # Filter for files ending in .grib2 and ensure they aren't 0 bytes (-s)
+            my @grib_files = grep { /\.grib2$/ && -s "$grib2_path/$_" } readdir($dh);
+            closedir($dh);
+
+            if (@grib_files) {
+                Logs::run("SUCCESS: " . scalar(@grib_files) . " GRIB2 files verified in $grib2_path");
+            } else {
+                # This triggers a FATAL error for the system
+                my $errMsg = "FATAL ERROR: graphicOutputProcessing finished but no GRIB2 files found in $grib2_path";
+                Logs::run($errMsg);
+                die "$errMsg\n";
+            }
+        } else {
+            my $errMsg = "FATAL ERROR: Could not open GRIB2 directory $grib2_path: $!";
+            Logs::run($errMsg);
+            die "$errMsg\n";
+        }
+}
+
 ###} 
 #Break here for WCOSS_main_03
 #Logs::run("Archive input and output data files.");

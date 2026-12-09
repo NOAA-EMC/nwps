@@ -8,6 +8,8 @@ require("/data/www/mmab/nwps/query_post_validation.php");
 //
 $startHour = 0;
 $nwpsSiteNames = array(
+        'NH1'=>'NHC-TAFB Local Run, Pacific (NH1)',
+        'NH2'=>'NHC-TAFB Local Run, Atlantic (NH2)',
 	'BRO'=>'Brownsville, Texas',
 	'CRP'=>'Corpus Christi, Texas',
 	'HGX'=>'Houston/Galveston, Texas',
@@ -42,18 +44,19 @@ $nwpsSiteNames = array(
         'SGX'=>'San Diego, California',
         'HFO'=>'Hawaii',
         'GUM'=>'Guam',
+        //'GUA'=>'Guam',
         'AER'=>'Anchorage, Alaska',
         'ALU'=>'Anchorage-Aleutian Islands, Alaska',
         'AJK'=>'Juneau, Alaska',
         'AFG'=>'Fairbanks, Alaska',
-        'GLW'=>'Great Lakes'
+        'GLW'=>'**EXPERIMENTAL**Great Lakes**EXPERIMENTAL**'
 );
 $nwpsSites = array_keys($nwpsSiteNames);
 
 $nwpsLoopNames = array(
 	'sigwaveheight'=>'Wave Height',
 	'wind'=>'Wind Speed',
-           'swell'=>'Swell',
+        'swell'=>'Swell',
 	'waveperiod'=>'Wave Period',
 	//'wavelength'=>'Wave Length',
 	//'depth'=>'Ocean Depth',
@@ -62,7 +65,7 @@ $nwpsLoopNames = array(
 	'erosion'=>'Dune Erosion',
 	'owash'=>'Overwash',
 	'rip'=>'Rip Currents',
-	'systrk1'=>'Wave Systems',
+	'systrk1'=>'Wave Systems'
 );
 $nwpsLoops = array_keys($nwpsLoopNames);
 
@@ -72,12 +75,12 @@ $addlLoopNames = array(
 $addlLoops = array_keys($addlLoopNames);
 
 $mainPage = "https://polar.ncep.noaa.gov/nwps";
-$images = "https://polar.ncep.noaa.gov/nwps/images";
+$images = "https://polar.ncep.noaa.gov/nwps/para/images";
 $nwpsPageTitle = "NWPS - Nearshore Wave Prediction System";
 
 function fileCount ($dir,$field,$startHour) {
 	//$fieldModTime = filemtime($dir."/swan_".$field."_hr0".$startHour.".png");
-	if($startHour < 12) {
+	if($startHour < 10) {
 		$fieldModTime = filemtime($dir."/swan_".$field."_hr00".$startHour.".png");
 	}
 	else {
@@ -127,7 +130,7 @@ function initialImage ($frameCount,$nwpsImageDir,$loop,$startHour,$nwpsLoops,$si
 	}
 	// And, finally, let's make certain there are files in the directory
 	else if ($frameCount > 0) {
-		echo "<IMG SRC=\"/nwps/images/rtimages/mob/loading.gif\" NAME=\"animation\" border=\"1\" width=\"800\" height=\"503\"/>";
+		echo "<IMG SRC=\"/nwps/para/images/rtimages/mob/loading.gif\" NAME=\"animation\" border=\"1\" width=\"800\" height=\"503\"/>";
 		echo "<script type=\"text/javascript\">preloadImages(images)</script>";
 	}
 	else {
@@ -216,7 +219,6 @@ input, select, button {
 date_default_timezone_set('UTC');
 $lastmodified = date('j-M-Y g:i A T',getlastmod());
 
-$_GET = filter_input_array(INPUT_GET, FILTER_SANITIZE_STRING);
 // initialize variables
 $site = "";
 $loop = "";
@@ -229,11 +231,28 @@ $loopinput = CleanQueryAsString($_GET["loop"]);
 // Get the script's 'site' and 'loop' arguments
 $site = strtoupper($siteinput);
 $loop = ($loopinput);
-$cg = (int)$cginput;
+
+$cg = (int)$cginput; 
 
 // If the input wasn't a number, default it to 1
 if ($cg <= 0) {
     $cg = 1;
+}
+
+if ( $site == "GLW" ) {
+   $nwpsLoopNames = array(
+	'sigwaveheight'=>'Wave Height',
+	'wind'=>'Wind Speed',
+	'waveperiod'=>'Wave Period',
+        'steepness'=>'Mean Steepness',
+        'spr'=>'Dir Spread',
+        'wcc'=>'Whitecap cover',
+        'wch'=>'Sig Break Height',
+        'dsea1'=>'DGR Seas Tier1',
+        'dsea2'=>'DGR Seas Tier2',
+        'dsea3'=>'DGR Seas Tier3'
+   );
+   $nwpsLoops = array_keys($nwpsLoopNames);
 }
 
 // Let's make certain that the argument variables are set
@@ -251,7 +270,7 @@ if ((!isset ($cg)) or ($cg == "")) {
 $siteName = $nwpsSiteNames[$site];
 $site = strtolower($site);
 $siteUpper = strtoupper($site);
-$nwpsImageDir = "/nwps/images/rtimages/$site/nwps/CG$cg";
+$nwpsImageDir = "/nwps/para/images/rtimages/$site/nwps/CG$cg";
 list ($maxFrames,$howOldRun,$fileInterval) = fileCount ("/data/www/mmab$nwpsImageDir",$loop,$startHour);
 $J = "i*FINT";
 ?>
@@ -268,7 +287,7 @@ $J = "i*FINT";
 	var images = new Array(MAX_FRAMES);
 	for (var i = 0; i < MAX_FRAMES; i++) {
 		images[i] = new Image();        
-        if (J<12) {
+        if (J<10) {
           images[i].src = "<?php echo $nwpsImageDir ?>\/swan_<?php echo $loop ?>_hr00"+ J + ".png";
         }
         else {
@@ -387,7 +406,7 @@ function setImageSize() {
 }
 
 function nwpsLoop(loop) {
-	var url = "/nwps/nwpsloop.php?site="+siteId+"&loop="+loop+"&cg="+cg;
+	var url = "/nwps/para/nwpsloop.php?site="+siteId+"&loop="+loop+"&cg="+cg;
 	window.location.href = url;
 }
 
@@ -416,7 +435,7 @@ function fieldButtons() {
         <div id="loop" style="width:800px;height:503px;padding-left:10px;"><?php initialImage($maxFrames,$nwpsImageDir,$loop,$startHour,$nwpsLoops,$site,$nwpsSites); ?></div>
         -->
         <div id="loop" style="width:800px;height:503px;padding-left:10px;"><?php initialImage($maxFrames,$nwpsImageDir,$loop,0,$nwpsLoops,$site,$nwpsSites); ?></div>
-		<div class="style1" align="center" style="padding:3px;"><a href="https://polar.ncep.noaa.gov/nwps" target="_blank">Project Details</a> &bull; <a href="https://products.weather.gov/PDD/GulfStreamForecast.pdf" target="_blank">Product Description</a> &bull; <a href="https://www.surveymonkey.com/r/Gulf_Stream" target="_blank">Survey</a></div>
+		<div class="style1" align="center" style="padding:3px;"><a href="https://hpfx.collab.science.gc.ca/~smar001/eccc-noaa/dangerous_seas_model_descriptions.html" target="_blank">Model Description</a> &bull; <a href="https://hpfx.collab.science.gc.ca/~smar001/eccc-noaa/dangerous_seas_products_descriptions.html" target="_blank">Product Description</a></div>
 		</td>
       <td valign="top" align="center">
 	  

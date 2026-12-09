@@ -22,6 +22,7 @@
 # (heights,directions & periods) into one final grib2 file.
 #
 # -----------------------------------------------------------
+set -xa
 
 # Setup our NWPS environment
 if [ "${USHnwps}" == "" ]
@@ -202,7 +203,7 @@ echo "time_stamp = ${time_stamp}"
 
 cp -fv ${NWPSDATA}/parm/templates/${siteid}/partition.meta ${WTVARdir}/.
 
-# NOTE: The following are set by the swan_wavetrack_to_bin program
+# NOTE: The following are set by the nwps_utils_swan_wavetrack_to_bin program
 # NOTE: The values below do not need to be set to real values here	
 sed -i "s/<< SET START YEAR >>/0000/g" ${WTVARdir}/partition.meta
 sed -i "s/<< SET START MONTH >>/00/g" ${WTVARdir}/partition.meta
@@ -232,11 +233,11 @@ do
     # so that the pattern reflects IDLA=3 (SW to NE)
     # The next version of systrak will be changing to IDLA=3.
     # Set IDLA with -i1 or -i3 option
-    ${EXECnwps}/swan_wavetrack_to_bin -c"SYS_COORD.OUT" -r${runlen} -n"9999" -t${step} -i1 SYS_${TYPE}.OUT ${TYPE}_points.bin partition.meta ${TYPE}_templates.grib2 ${TYPE}
+    ${EXECnwps}/nwps_utils_swan_wavetrack_to_bin -c"SYS_COORD.OUT" -r${runlen} -n"9999" -t${step} -i1 SYS_${TYPE}.OUT ${TYPE}_points.bin partition.meta ${TYPE}_templates.grib2 ${TYPE}
     if [ $? -ne 0 ]
     then
-	echo "ERROR - swan_wavetrack_to_bin program reported errors, exiting"
-	msg="ERROR - swan_wavetrack_to_bin program reported errors, exiting"
+	echo "ERROR - nwps_utils_swan_wavetrack_to_bin program reported errors, exiting"
+	msg="ERROR - nwps_utils_swan_wavetrack_to_bin program reported errors, exiting"
 	postmsg "$jlogfile" "$msg"
 	export err=1; err_chk
 	exit 1
@@ -247,12 +248,12 @@ done
 if [ ! -e ${grib2dir}/tracking/CG0 ]; then mkdir -p ${grib2dir}/tracking/CG0; fi
 
 cd ${grib2dir}/tracking/CG0
-cat /dev/null > ${grib2dir}/tracking/CG0/${siteid}_nwps_CG0_Trkng_${time_stamp}.grib2
+cat /dev/null > ${grib2dir}/tracking/CG0/nwps.t${hh}z.cg0_trkng.${siteid}.grib2
 
-echo "Creating final grib2 file: ${grib2dir}/tracking/CG0/${siteid}_nwps_CG0_Trkng_${time_stamp}.grib2"
+echo "Creating final grib2 file: ${grib2dir}/tracking/CG0/nwps.t${hh}z.cg0_trkng.${siteid}.grib2"
 for TYPE in HSIGN DIR TP
 do
-    cat ${WTVARdir}/${TYPE}_final.grib2 >> ${grib2dir}/tracking/CG0/${siteid}_nwps_CG0_Trkng_${time_stamp}.grib2
+    cat ${WTVARdir}/${TYPE}_final.grib2 >> ${grib2dir}/tracking/CG0/nwps.t${hh}z.cg0_trkng.${siteid}.grib2
 done
 
 echo "Cleaning var files"
@@ -279,9 +280,9 @@ cycle=$(awk '{print $1;}' ${RUNdir}/CYCLE)
 COMOUTCYC="${COMOUT_CORRECT}/${cycle}/CG0"
 if [ "${SENDCOM}" == "YES" ]; then
    mkdir -p $COMOUTCYC
-   cp -fv  ${grib2dir}/tracking/CG0/${siteid}_nwps_CG0_Trkng_${time_stamp}.grib2 $COMOUTCYC/
+   cp -fv  ${grib2dir}/tracking/CG0/nwps.t${hh}z.cg0_trkng.${siteid}.grib2 $COMOUTCYC/
    if [ "${SENDDBN}" == "YES" ]; then
-       ${DBNROOT}/bin/dbn_alert MODEL NWPS_GRIB $job  ${COMOUTCYC}/${siteid}_nwps_CG0_Trkng_${time_stamp}.grib2
+       ${DBNROOT}/bin/dbn_alert MODEL NWPS_GRIB $job  ${COMOUTCYC}/nwps.t${hh}z.cg0_trkng.${siteid}.grib2
    fi
 fi
 

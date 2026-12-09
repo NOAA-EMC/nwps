@@ -95,7 +95,7 @@
 package WindInput;
 
 # Setup our NWPS env
-my $NWPSdir = $ENV{'HOMEnwps'};
+my $HOMEnwps = $ENV{'HOMEnwps'};
 my $USHnwps = $ENV{'USHnwps'};
 my $DATA = $ENV{'DATA'};
 my $ISPRODUCTION = $ENV{'ISPRODUCTION'};
@@ -157,7 +157,7 @@ use Archive qw(isRunFromArchive archiveFiles copyWindFromArchive);
 
 sub windInputProcessing{
     local $path=PATH;
-    my $NWPSdir = $ENV{'HOMEnwps'};
+    my $HOMEnwps = $ENV{'HOMEnwps'};
     my $USHnwps = $ENV{'USHnwps'};
     my $full_wind_path_fname="";
     Logs::bug("begin windInputProcessing",1);
@@ -168,7 +168,10 @@ sub windInputProcessing{
 	Logs::bug("ERROR - Cannot create file ${windlogfname}",6);
     }
     print WINDLOG "Starting wind input pre-processing routine\n";
-    system("date +%s > ${VARdir}/wind_start_secs.txt");
+    open(my $fh, '>', "$ENV{VARdir}/wind_start_secs.txt")
+	    or die "Could not open file: $!";
+    print $fh time();
+    close($fh);
     my $windflag = $ENV{'WINDS'};
     print "In WindInputProcessing:  WindFlag: $windflag \n";
     if( $windflag eq "GFS" ) {
@@ -184,7 +187,7 @@ sub windInputProcessing{
     }
     elsif ( $windflag eq "CUSTOM" ) {
 	print WINDLOG "Detected custom input flag, changing our source to user define input\n";
-	system("$NWPSdir/templates/${siteid}/gen_winds.sh >> $windlogfname");
+	system("$HOMEnwps/templates/${siteid}/gen_winds.sh >> $windlogfname");
 	if($? != 0) {
 	    Logs::err("ERROR - Problem with user defined wind pre-processing, see  $windlogfname\n",2);
 	}
@@ -222,7 +225,7 @@ sub windInputProcessing{
 	}
     
 	# Call to standalone wind-tool that will re-project and interpolate GFE wind grids
-	system("read_awips_windfile --itype=${itype} --missing-value=${missing_value} --timestep=${timestep} ${full_wind_path_fname} ${INPUTdir}/wind >> $windlogfname");
+	system("nwps_utils_read_awips_windfile --itype=${itype} --missing-value=${missing_value} --timestep=${timestep} ${full_wind_path_fname} ${INPUTdir}/wind >> $windlogfname");
 	if($? != 0) {
 	    Logs::err("ERROR - Problem with wind pre-processing, see  $windlogfname\n",2);
 	}
@@ -258,16 +261,19 @@ sub windInputProcessing{
     print WINDLOG"DATE:$date\nINPUTGRID:$inpGrid\nFILENAME:$filename\n";
     
     &mvFiles("${RUNdir}/",$filename);
-    
+
     if(${DEBUGGING} ne 'TRUE') {
 	print WINDLOG "Cleaning raw wind processing directory\n";
 	&removeFiles('txt$',"${INPUTdir}/wind");
 	&removeFiles('bin$',"${INPUTdir}/wind");
     }
-    system("date +%s > ${VARdir}/wind_end_secs.txt");
+    open(my $fh, '>', "$ENV{VARdir}/wind_end_secs.txt")
+            or die "Could not open file: $!";
+    print $fh time();
+    close($fh);
     print WINDLOG "Wind input pre-processing complete\n";
     close(WINDLOG);
-    
+
     Logs::bug("end windInputProcessing",1);
     return ($date,$inpGrid,$filename);
 }
@@ -279,7 +285,7 @@ sub windInputProcessing{
 ################################################################################
 
 sub takeNetCdfFile {
-    my $NWPSdir = $ENV{'HOMEnwps'};
+    my $HOMEnwps = $ENV{'HOMEnwps'};
     my $fileToUnzip;
     Logs::bug("begin takeNetCdfFile",1);
     chdir ("${INPUTdir}/wind") or Logs::err("Directory can't be changed\nCould not change directoiry to ${INPUTdir}/wind\nError:$!\n",2);

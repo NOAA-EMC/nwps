@@ -1,11 +1,10 @@
-#PBS -N nwps_stofs_prep_%CYC%
+#PBS -N nwps_stofs_prep_%CYC%%VER:""%
 #PBS -j oe
 #PBS -S /bin/bash
 #PBS -q %QUEUE%
 #PBS -A %PROJ%-%PROJENVIR%
-#PBS -l walltime=05:00:00
+#PBS -l walltime=00:50:00
 #PBS -l select=1:ncpus=96:mpiprocs=96:ompthreads=1:mem=288GB
-# #PBS -l select=1:ncpus=96:mpiprocs=96:ompthreads=1:mem=5000MB
 #PBS -l debug=true
 
 export model=nwps
@@ -19,7 +18,7 @@ module load cray-mpich/${cray_mpich_ver}
 module load cray-pals/${cray_pals_ver}
 module load cfp/${cfp_ver}
 module load wgrib2/${wgrib2_ver}
-module load python/${python_ver}
+module load ve/nwps/${ve_ver}
 module list
 
 export FORT_BUFFERED=true
@@ -28,7 +27,7 @@ export MP_PGMMODEL=mpmd
 export MP_CSS_INTERRUPT=yes
 export cyc=%CYC%
 export KEEPDATA=%KEEPDATA%
-export OFSTYPE=estofs
+export OFSTYPE=stofs
 
 export OMP_NUM_THREADS=1
 

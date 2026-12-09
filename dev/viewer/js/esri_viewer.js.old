@@ -501,7 +501,7 @@
         popupTemplate: { // autocasts as new PopupTemplate()
           content: [{
             type: "text",
-            text: "<p><strong>Buoy FFIA2</strong></p><p>57.272 -133.630</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_ajk_FFIA2_ts.png target=_blank>Forecast</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_ajk_FFIA2_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/ajk/nwps/CG0/Hansonplot_FFIA2.png target=_blank>Gerling-Hanson Plot</p>",
+            text: "<p><strong>Buoy ffia2</strong></p><p>57.272 -133.630</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_ajk_ffia2_ts.png target=_blank>Forecast</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_ajk_ffia2_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/ajk/nwps/CG0/Hansonplot_ffia2.png target=_blank>Gerling-Hanson Plot</p>",
           }]
         }
       });
@@ -534,7 +534,7 @@
         popupTemplate: { // autocasts as new PopupTemplate()
           content: [{
             type: "text",
-            text: "<p><strong>Buoy VCVA2</strong></p><p>57.125 -170.285</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_alu_VCVA2_ts.png target=_blank>Forecast</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_alu_VCVA2_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/alu/nwps/CG0/Hansonplot_VCVA2.png target=_blank>Gerling-Hanson Plot</p>",
+            text: "<p><strong>Buoy vcva2</strong></p><p>57.125 -170.285</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_alu_vcva2_ts.png target=_blank>Forecast</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_alu_vcva2_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/alu/nwps/CG0/Hansonplot_vcva2.png target=_blank>Gerling-Hanson Plot</p>",
           }]
         }
       });
@@ -666,7 +666,7 @@
         popupTemplate: { // autocasts as new PopupTemplate()
           content: [{
             type: "text",
-            text: "<p><strong>Buoy APRP7</strong></p><p>13.444 144.657</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_gum_APRP7_ts.png target=_blank>Forecast</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_gum_APRP7_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/gum/nwps/CG0/Hansonplot_APRP7.png target=_blank>Gerling-Hanson Plot</p>",
+            text: "<p><strong>Buoy aprp7</strong></p><p>13.444 144.657</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_gum_aprp7_ts.png target=_blank>Forecast</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_gum_aprp7_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/gum/nwps/CG0/Hansonplot_aprp7.png target=_blank>Gerling-Hanson Plot</p>",
           }]
         }
       });
@@ -699,7 +699,7 @@
         popupTemplate: { // autocasts as new PopupTemplate()
           content: [{
             type: "text",
-            text: "<p><strong>Buoy Isaac</strong></p><p>19.410 -154.730</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_hfo_Isaac_ts.png target=_blank>Forecast</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_hfo_Isaac_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/hfo/nwps/CG0/Hansonplot_Isaac.png target=_blank>Gerling-Hanson Plot</p>",
+            text: "<p><strong>Buoy isaac</strong></p><p>19.410 -154.730</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_hfo_isaac_ts.png target=_blank>Forecast</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_hfo_isaac_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/hfo/nwps/CG0/Hansonplot_isaac.png target=_blank>Gerling-Hanson Plot</p>",
           }]
         }
       });
@@ -710,7 +710,7 @@
         popupTemplate: { // autocasts as new PopupTemplate()
           content: [{
             type: "text",
-            text: "<p><strong>Buoy Kona</strong></p><p>19.650 -156.180</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_hfo_Kona_ts.png target=_blank>Forecast</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_hfo_Kona_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/hfo/nwps/CG0/Hansonplot_Kona.png target=_blank>Gerling-Hanson Plot</p>",
+            text: "<p><strong>Buoy kona</strong></p><p>19.650 -156.180</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_hfo_kona_ts.png target=_blank>Forecast</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_hfo_kona_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/hfo/nwps/CG0/Hansonplot_kona.png target=_blank>Gerling-Hanson Plot</p>",
           }]
         }
       });
@@ -820,7 +820,7 @@
         popupTemplate: { // autocasts as new PopupTemplate()
           content: [{
             type: "text",
-            text: "<p><strong>Buoy LJPC1</strong></p><p>32.867 -117.257</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_sgx_LJPC1_ts.png target=_blank>Forecast</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_sgx_LJPC1_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/sgx/nwps/CG0/Hansonplot_LJPC1.png target=_blank>Gerling-Hanson Plot</p>",
+            text: "<p><strong>Buoy ljpc1</strong></p><p>32.867 -117.257</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_sgx_ljpc1_ts.png target=_blank>Forecast</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/validation/nwps_sgx_ljpc1_scatter.png target=_blank>30-day Validation</p><p><a href=http://polar.ncep.noaa.gov/nwps/images/rtimages/sgx/nwps/CG0/Hansonplot_ljpc1.png target=_blank>Gerling-Hanson Plot</p>",
           }]
         }
       });

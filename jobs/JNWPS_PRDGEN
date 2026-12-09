@@ -23,13 +23,13 @@
 # ----------------------------------------------------------- 
 
 date
-export PS4='$SECONDS ${0/\/nw.*\/nwps.*\/} + '
+export PS4='+ $SECONDS + ${0/\/nw.*\/nwps.*\/} + '
 set -xa
 
 # #############################################
 # SETUP NWPS SHELL VARIABLES
 # #############################################
-export DATA=${DATA:-$DATAROOT/p${model}_${WFO}_${envir}}
+export DATA=${DATA:-$DATAROOT/p${model}_${WFO}_${envir}_${nwps_ver%.*}}
 mkdir -p $DATA
 cd $DATA
 
@@ -76,7 +76,7 @@ export GEN_NETCDF=${GEN_NETCDF:-FALSE}
 export GEN_HDF5=${GEN_HDF5:-FALSE}
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH
 export GRIB2dir=${GRIB2dir:-${DATA}/output/grib2}
-export PARMwmo="${PARMnwps}/wmo_headers"
+export PARMwmo="${PARMnwps}/wmo"
 # Set NWPS run conditions
 export DEBUGGING=${DEBUGGING:-TRUE}
 export DEBUG_LEVEL=${DEBUG_LEVEL:-1}
@@ -91,6 +91,7 @@ export pgmout=OUTPUT.$$
 
 # Determine WFO's Region
 export REGION=$( grep ${WFO,,} ${PARMnwps}/wfo.tbl | cut -c1-2 | tr '[:upper:]' '[:lower:]' )
+export RUN=$( grep ${WFO,,} ${PARMnwps}/wfo.tbl | cut -c1-2 | tr '[:upper:]' '[:lower:]' )
 echo ${REGION}
 
 ##############################################
@@ -101,7 +102,7 @@ export COMINm1=$(compath.py ${NET}/${nwps_ver}/${REGION}.${PDYm1}/${WFO})
 export COMINm2=$(compath.py ${NET}/${nwps_ver}/${REGION}.${PDYm2}/${WFO})
 export COMINm3=$(compath.py ${NET}/${nwps_ver}/${REGION}.${PDYm3}/${WFO})
 export COMOUT=$(compath.py -o ${NET}/${nwps_ver})/${REGION}.${PDY}/${WFO}
-export GESOUT=$(compath.py -o ${NET}/${nwps_ver})/${NET}.${PDY}/nwges
+export GESOUT=$(compath.py -o ${NET}/${nwps_ver})/${NET}.${PDY}
 export COMOUTwmo=$(compath.py -o ${NET}/${nwps_ver})/${REGION}.${PDY}/wmo
 #--------------------------------------------------------------------------
 export dcom_hist="$GESOUT/dcom_hist.txt"
@@ -115,8 +116,6 @@ fi
 
 mkdir -p $COMIN $LOGdir $RUNdir $TMPdir $OUTPUTdir $ARCHdir $DATAdir $INPUTdir $VARdir $GESOUT $COMOUTwmo
 
-env
-
 ##############################################
 # Execute the script
 ${HOMEnwps}/scripts/exnwps_prdgen.sh
@@ -124,8 +123,7 @@ export err=$?; err_chk
 ##############################################
 if [ "$?" -eq 0 ] && [ "${N,,}" == "n" ]; then
     dfile=$(ecflow_client --group="get ${ECF_NAME%/*}/jnwps_prep ; show state"|grep label|awk '{print $NF}'|sed 's/\"//g')
-     echo "FINISHED ${FORECASTWINDdir}/$dfile AT $(date -u "+%Y%m%d%H%M")" >> ${dcom_hist}
-#    echo "FINISHED ${FORECASTWINDdir}/$dfile for $WFO AT $(date -u "+%Y%m%d%H%M")" >> ${dcom_hist}
+    echo "FINISHED ${FORECASTWINDdir}/$dfile for $WFO AT $($MDATE)" >> ${dcom_hist}
 fi
 
 msg="JOB $job HAS COMPLETED NORMALLY."
