@@ -303,8 +303,8 @@ echo "Checking GFSdir: ${GFSdir}"
 for CYCLE in ${CYCLES}
 do
     echo "CYCLE = ${CYCLE}"
-    firstfile="${CYCLE}/atmos/gfs.t${CYCLE}z.pgrb2.0p25.f000"
-    lastfile="${CYCLE}/atmos/gfs.t${CYCLE}z.pgrb2.0p25.f${GFSHOURS}"
+    firstfile="${CYCLE}/products/atmos/grib2/0p25/gfs.t${CYCLE}z.pres_a.0p25.f000.grib2"
+    lastfile="${CYCLE}/products/atmos/grib2/0p25/gfs.t${CYCLE}z.pres_a.0p25.f${GFSHOURS}.grib2"
     if [ -e ${GFSdir}/${firstfile} ] && [ -e ${GFSdir}/${lastfile} ]
     then
 	echo "INFO - We have ${GFSHOURS} for the ${CYCLE} on ${PDY}"
@@ -322,8 +322,8 @@ then
     for CYCLE in ${CYCLES}
     do
 	echo "CYCLE = ${CYCLE}"
-	firstfile="${CYCLE}/atmos/gfs.t${CYCLE}z.pgrb2.0p25.f000"
-	lastfile="${CYCLE}/atmos/gfs.t${CYCLE}z.pgrb2.0p25.f${GFSHOURS}"
+	firstfile="${CYCLE}/products/atmos/grib2/0p25/gfs.t${CYCLE}z.pres_a.0p25.f000.grib2"
+	lastfile="${CYCLE}/products/atmos/grib2/0p25/gfs.t${CYCLE}z.pres_a.0p25.f${GFSHOURS}.grib2"
 	if [ -e ${GFSdir}/${firstfile} ] && [ -e ${GFSdir}/${lastfile} ]
 	then
 	    echo "INFO - We have ${GFSHOURS} for the ${CYCLE} on ${PDYm1}"
@@ -343,21 +343,21 @@ then
 fi
 
 FF="000"
-file="gfs.t${CYCLE}z.pgrb2.0p25.f${FF}"
+file="gfs.t${CYCLE}z.pres_a.0p25.f${FF}.grib2"
 
-echo "Copying ${GFSdir}/${CYCLE}/atmos/${file}" | tee -a ${LOGfile}
-if [ ! -e ${GFSdir}/${CYCLE}/atmos/${file} ]
+echo "Copying ${GFSdir}/${CYCLE}/products/atmos/grib2/0p25/${file}" | tee -a ${LOGfile}
+if [ ! -e ${GFSdir}/${CYCLE}/products/atmos/grib2/0p25/${file} ]
 then
-    echo "INFO - ${GFSdir}/${CYCLE}/atmos/${file} not available yet"
+    echo "INFO - ${GFSdir}/${CYCLE}/products/atmos/grib2/0p25/${file} not available yet"
     echo "Exiting"
     export err=1; err_chk
     exit 1
 fi
 
-${RSYNC} ${RSYNCargs} ${GFSdir}/${CYCLE}/atmos/${file} ${SPOOLdir}/${file}
+${RSYNC} ${RSYNCargs} ${GFSdir}/${CYCLE}/products/atmos/grib2/0p25/${file} ${SPOOLdir}/${file}
 if [ "$?" != "0" ] 
 then
-    echo "ERROR - copying file ${GFSdir}/atmos/${CYCLE}/${file}"
+    echo "ERROR - copying file ${GFSdir}/${CYCLE}/products/atmos/grib2/0p25/${file}"
     if [ -e ${SPOOLdir}/${file} ]; then rm -fv ${SPOOLdir}/${file}; fi
     export err=1; err_chk
     exit 1
@@ -370,6 +370,7 @@ while [ "${epoc_time}" == "" ] || [ "${epoc_time}" == "-1" ]; do
 done
 
 date_str=$(echo ${epoc_time} | awk '{ print strftime("%Y%m%d", $1) }')
+
 swan_uv_ofile_fname="gfswind_${epoc_time}_${date_str}_${CYCLE}_f000.dat"
 swan_uv_ofile="${OUTPUTdir}/${swan_uv_ofile_fname}"
 echo ${epoc_time} > ${OUTPUTdir}/gfswind_start_time.txt
@@ -417,23 +418,23 @@ until [ $end -gt $HOURS ]; do
 	continue
     fi
 
-    file="gfs.t${CYCLE}z.pgrb2.0p25.f${FF}"
+    file="gfs.t${CYCLE}z.pres_a.0p25.f${FF}.grib2"
     outfile="${file}"
     cd ${PRODUCTdir}
-    echo "Copying ${GFSdir}/${CYCLE}/atmos/${file}" | tee -a ${LOGfile}
+    echo "Copying ${GFSdir}/${CYCLE}/products/atmos/grib2/0p25/${file}" | tee -a ${LOGfile}
 
-    if [ ! -e ${GFSdir}/${CYCLE}/atmos/${file} ]
+    if [ ! -e ${GFSdir}/${CYCLE}/products/atmos/grib2/0p25/${file} ]
     then
-	echo "INFO - ${GFSdir}/${CYCLE}/atmos/${file} not available yet"
+	echo "INFO - ${GFSdir}/${CYCLE}/products/atmos/grib2/0p25/${file} not available yet"
 	echo "Exiting"
 	export err=1; err_chk
 	exit 1
     fi
 
-    ${RSYNC} ${RSYNCargs} ${GFSdir}/${CYCLE}/atmos/${file} ${PRODUCTdir}/${file}
+    ${RSYNC} ${RSYNCargs} ${GFSdir}/${CYCLE}/products/atmos/grib2/0p25/${file} ${PRODUCTdir}/${file}
     if [ "$?" != "0" ] 
     then
-	echo "ERROR - copying file ${GFSdir}/atmos/${CYCLE}/${file}"
+	echo "ERROR - copying file ${GFSdir}/${CYCLE}/products/atmos/grib2/0p25/${file}"
 	if [ -e ${PRODUCTdir}/${file} ]; then rm -fv ${PRODUCTdir}/${file}; fi
 	export err=1; err_chk
 	exit 1
